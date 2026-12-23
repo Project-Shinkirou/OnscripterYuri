@@ -191,11 +191,15 @@ static int
 AudioOpen(SDL_AudioDevice* device, const char* devname)
 {
     device->hidden = (void*)0x1;
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    device->spec.freq = 48000;
+#else
     device->spec.freq = 44100;
+#endif
     device->spec.format = AUDIO_S16SYS;
     device->spec.channels = 2;
     device->spec.silence = 0;
-    device->spec.samples = 44100 / 60;
+    device->spec.samples = device->spec.freq / 60;
     SDL_CalculateAudioSpec(&device->spec);
     _audio = device;
 #ifndef SHINKI_YURI

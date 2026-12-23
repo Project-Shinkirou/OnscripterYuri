@@ -10,8 +10,8 @@ Remove-Item Env:EM_FROZEN_CACHE -ErrorAction SilentlyContinue
 $env:EMCC_USE_NINJA='1'
 $env:EMCC_CORES=2
 $env:BINARYEN_CORES=2
-$kit='D:/Workspace/.worktrees/codex/corekit-portable'
-while ($true) { try { $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock","OpenOrCreate","ReadWrite","None"); break } catch [IO.IOException] { Start-Sleep 5 } }
+$kit=(Resolve-Path out/sdk-movie).Path.Replace('\','/')
+$lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock","OpenOrCreate","ReadWrite","None")
 try {
  if (!(Test-Path "$env:EM_CACHE/sysroot/lib/wasm32-emscripten/crtbegin-mt.o")) {
  & "$em/embuilder.exe" build crtbegin-mt *> web-cache.log

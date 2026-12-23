@@ -2543,39 +2543,41 @@ ONScripter_sound.cpp:221	if (midi_cmd) midi_looping = 0;	source only	untested
 ONScripter_sound.cpp:231	#if defined(USE_SMPEG)	source only	untested
 ONScripter_sound.cpp:238	if (dst){	source only	untested
 ONScripter_sound.cpp:258	if(!video) {	source only	untested
-ONScripter_sound.cpp:264	if (length == 0){	source only	untested
-ONScripter_sound.cpp:270	#if defined(USE_SMPEG)	source only	untested
-ONScripter_sound.cpp:276	if (SMPEG_error( layer_smpeg_sample )){	source only	untested
-ONScripter_sound.cpp:282	if (audio_open_flag){	source only	untested
-ONScripter_sound.cpp:327	if (info.has_audio) Mix_HookMusic( mp3callback, layer_smpeg_sample );	source only	untested
-ONScripter_sound.cpp:336	case SDL_KEYUP:	source only	untested
-ONScripter_sound.cpp:337	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_RETURN ||	source only	untested
-ONScripter_sound.cpp:341	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_RCTRL)	source only	untested
-ONScripter_sound.cpp:344	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_LCTRL)	source only	untested
-ONScripter_sound.cpp:347	case SDL_QUIT:	source only	untested
-ONScripter_sound.cpp:349	case SDL_MOUSEBUTTONUP:	source only	untested
-ONScripter_sound.cpp:352	default:	source only	untested
-ONScripter_sound.cpp:371	if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )	source only	untested
-ONScripter_sound.cpp:374	#if defined(SHINKI_YURI) && defined(_WIN32)	source only	untested
-ONScripter_sound.cpp:395	if(!video) {	source only	untested
-ONScripter_sound.cpp:401	if (length == 0){	source only	untested
-ONScripter_sound.cpp:410	if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )	source only	untested
-ONScripter_sound.cpp:413	#if defined(SHINKI_YURI) && defined(_WIN32)	source only	untested
-ONScripter_sound.cpp:432	if (timer_bgmfade_id) SDL_RemoveTimer( timer_bgmfade_id );	source only	untested
-ONScripter_sound.cpp:436	#ifdef USE_CDROM	source only	untested
-ONScripter_sound.cpp:437	if ( cdaudio_flag && cdrom_info ){	source only	untested
-ONScripter_sound.cpp:440	if ( timer_cdaudio_id ){	source only	untested
-ONScripter_sound.cpp:444	if (SDL_CDStatus( cdrom_info ) >= CD_PLAYING )	source only	untested
-ONScripter_sound.cpp:449	if ( wave_sample[MIX_BGM_CHANNEL] ){	source only	untested
-ONScripter_sound.cpp:455	if ( music_info ){	source only	untested
-ONScripter_sound.cpp:462	if ( midi_info ){	source only	untested
-ONScripter_sound.cpp:469	if ( !continue_flag ){	source only	untested
-ONScripter_sound.cpp:472	if (music_buffer){	source only	untested
-ONScripter_sound.cpp:487	if ( wave_sample[ch] ){	source only	untested
-ONScripter_sound.cpp:496	if      ( clickstr_state == CLICK_NEWPAGE ){	source only	untested
-ONScripter_sound.cpp:497	if ( clickvoice_file_name[CLICKVOICE_NEWPAGE] )	source only	untested
-ONScripter_sound.cpp:501	else if ( clickstr_state == CLICK_WAIT ){	source only	untested
-ONScripter_sound.cpp:502	if ( clickvoice_file_name[CLICKVOICE_NORMAL] )	source only	untested
+ONScripter_sound.cpp:263	#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)	source only	untested
+ONScripter_sound.cpp:268	if (length == 0){	source only	untested
+ONScripter_sound.cpp:274	#if defined(USE_SMPEG)	source only	untested
+ONScripter_sound.cpp:280	if (SMPEG_error( layer_smpeg_sample )){	source only	untested
+ONScripter_sound.cpp:286	if (audio_open_flag){	source only	untested
+ONScripter_sound.cpp:331	if (info.has_audio) Mix_HookMusic( mp3callback, layer_smpeg_sample );	source only	untested
+ONScripter_sound.cpp:340	case SDL_KEYUP:	source only	untested
+ONScripter_sound.cpp:341	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_RETURN ||	source only	untested
+ONScripter_sound.cpp:345	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_RCTRL)	source only	untested
+ONScripter_sound.cpp:348	if ( ((SDL_KeyboardEvent *)&event)->keysym.sym == SDLK_LCTRL)	source only	untested
+ONScripter_sound.cpp:351	case SDL_QUIT:	source only	untested
+ONScripter_sound.cpp:353	case SDL_MOUSEBUTTONUP:	source only	untested
+ONScripter_sound.cpp:356	default:	source only	untested
+ONScripter_sound.cpp:375	if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )	source only	untested
+ONScripter_sound.cpp:378	#if defined(SHINKI_YURI) && defined(_WIN32)	source only	untested
+ONScripter_sound.cpp:399	if(!video) {	source only	untested
+ONScripter_sound.cpp:404	#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)	source only	untested
+ONScripter_sound.cpp:409	if (length == 0){	source only	untested
+ONScripter_sound.cpp:418	if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )	source only	untested
+ONScripter_sound.cpp:421	#if defined(SHINKI_YURI) && defined(_WIN32)	source only	untested
+ONScripter_sound.cpp:440	if (timer_bgmfade_id) SDL_RemoveTimer( timer_bgmfade_id );	source only	untested
+ONScripter_sound.cpp:444	#ifdef USE_CDROM	source only	untested
+ONScripter_sound.cpp:445	if ( cdaudio_flag && cdrom_info ){	source only	untested
+ONScripter_sound.cpp:448	if ( timer_cdaudio_id ){	source only	untested
+ONScripter_sound.cpp:452	if (SDL_CDStatus( cdrom_info ) >= CD_PLAYING )	source only	untested
+ONScripter_sound.cpp:457	if ( wave_sample[MIX_BGM_CHANNEL] ){	source only	untested
+ONScripter_sound.cpp:463	if ( music_info ){	source only	untested
+ONScripter_sound.cpp:470	if ( midi_info ){	source only	untested
+ONScripter_sound.cpp:477	if ( !continue_flag ){	source only	untested
+ONScripter_sound.cpp:480	if (music_buffer){	source only	untested
+ONScripter_sound.cpp:495	if ( wave_sample[ch] ){	source only	untested
+ONScripter_sound.cpp:504	if      ( clickstr_state == CLICK_NEWPAGE ){	source only	untested
+ONScripter_sound.cpp:505	if ( clickvoice_file_name[CLICKVOICE_NEWPAGE] )	source only	untested
+ONScripter_sound.cpp:509	else if ( clickstr_state == CLICK_WAIT ){	source only	untested
+ONScripter_sound.cpp:510	if ( clickvoice_file_name[CLICKVOICE_NORMAL] )	source only	untested
 ONScripter_text.cpp:78	if (IS_TWO_BYTE(text[0])){	source only	untested
 ONScripter_text.cpp:79	if(coding2utf16->force_utf8) {	source only	untested
 ONScripter_text.cpp:82	else {	source only	untested

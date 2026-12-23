@@ -33,9 +33,13 @@ archive=(root/'out/v2/onscripter-yuri-web.zip').read_bytes()
 files['/favicon.ico']=b''
 files['/candidate.zip']=archive
 entry={key:manifest[key] for key in ['plugin_id','version','abi','runtime']}
-entry.update(platform='web-wasm32',license='GPL-2.0',release_tag=manifest['version'],
+entry.update(platform='web-wasm32',license=json.loads(files['/web.json'])['license'],release_tag=manifest['version'],
              size=len(archive),sha256=hashlib.sha256(archive).hexdigest())
 files['/entry.json']=json.dumps(entry).encode()
+files['/media-probe.js']=(root/'web-build/media-probe.mjs').read_bytes()
+files['/movie_check.js']=(root/'shinki/movie_check.js').read_bytes()
+for name in ('media-probe.wasm','tone.mp4','silent.mp4'):
+    files['/'+name]=(root/'web-build'/name).read_bytes()
 files['/worker.js']=b"""
 import {instantiate} from './core-loader.js'
 import init from './pkg/shinki_emu_manager_web.js'
@@ -49,7 +53,9 @@ try {
  const m=module.instance()
  if(typeof query!=='function'||typeof adapter.open!=='function'||!m.FS||
    !(m.HEAPU8.buffer instanceof SharedArrayBuffer))throw Error('Missing ABI, FS or SAB')
- postMessage('Manager query 4 layout 2, SAB and adapter loaded')
+ const {exercise}=await import('./movie_check.js')
+ const result=await exercise(adapter,m)
+ postMessage('Manager query 4 layout 2, SAB and adapter loaded '+result)
 } catch(e) {postMessage(String(e)+' '+e.stack)}
 """
 class Handler(BaseHTTPRequestHandler):
@@ -82,6 +88,6 @@ with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server,sync_playwright() as
         })""")
         print(isolated,message)
         page.close()
-        assert ('Manager query 4' if isolated else 'requires cross-origin isolation') in message
+        assert isinstance(message,str) and ('Manager query 4' if isolated else 'requires cross-origin isolation') in message
     browser.close()
     server.shutdown()

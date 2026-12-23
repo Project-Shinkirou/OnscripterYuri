@@ -260,6 +260,10 @@ int ONScripter::playMPEG(const char *filename, bool click_flag, bool loop_flag)
         return 0;
     }
     
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    extern int yuriWebMovie(const char *, bool, bool);
+    return yuriWebMovie(filename, click_flag, loop_flag);
+#endif
     unsigned long length = script_h.cBR->getFileLength( filename );
     if (length == 0){
         utils::printError(" *** can't find file [%s] ***\n", filename );
@@ -397,6 +401,10 @@ int ONScripter::playAVI( const char *filename, bool click_flag )
         return 0;
     }
 
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    extern int yuriWebMovie(const char *, bool, bool);
+    return yuriWebMovie(filename, click_flag, false);
+#endif
     unsigned long length = script_h.cBR->getFileLength( filename );
     if (length == 0){
         utils::printError( " *** can't find file [%s] ***\n", filename );

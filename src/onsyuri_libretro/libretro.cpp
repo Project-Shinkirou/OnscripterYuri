@@ -183,7 +183,11 @@ retro_get_system_av_info(struct retro_system_av_info* info)
     info->geometry.max_height = height;
     info->geometry.aspect_ratio = 0.0;
     info->timing.fps = 60.0;
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    info->timing.sample_rate = 48000.0;
+#else
     info->timing.sample_rate = 44100.0;
+#endif
 }
 
 void
@@ -321,6 +325,10 @@ retro_load_game(const struct retro_game_info* game)
     };
     environ_cb(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK, &keyboard);
 
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    extern void yuriMovieSession(bool);
+    yuriMovieSession(true);
+#endif
     yuriInput = {};
     game_thread = SDL_CreateThread(game_main, "onsyuri", NULL);
 #ifdef SHINKI_YURI
@@ -564,6 +572,10 @@ retro_run(void)
 
     mouse_autohide();
 
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    extern bool yuriMovieTick(retro_video_refresh_t, retro_audio_sample_batch_t);
+    if (yuriMovieTick(video_cb, audio_batch_cb)) return;
+#endif
     SDL_libretro_RefreshVideo(video_cb);
     SDL_libretro_ProduceAudio(audio_batch_cb);
 }
@@ -606,6 +618,10 @@ retro_load_game_special(unsigned game_type,
 void
 retro_unload_game(void)
 {
+#if defined(SHINKI_YURI) && defined(__EMSCRIPTEN__)
+    extern void yuriMovieSession(bool);
+    yuriMovieSession(false);
+#endif
     SDL_Event event = { SDL_QUIT };
     SDL_PushEvent(&event);
     SDL_WaitThread(game_thread, NULL);

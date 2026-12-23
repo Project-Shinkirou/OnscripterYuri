@@ -112,8 +112,7 @@ python shinki/check_web.py D:/Workspace/ShinkiEMU to exercise the packaged
   audio, skip and cancel callbacks. Expose it centrally for embedded movies.
   The upstream WEB branch requires a page-level playVideoWeb and cannot run
   in a Manager Worker. The upstream USE_SMPEG path expects SDL 1 overlays.
-  Neither is activated in the SDL2 Worker candidate. Keep Web movie support
-  unclaimed until a host playback path exists.
+  Neither is activated in the SDL2 Worker candidate. This limitation applies to the initial Web package. See the next revision below.
 
 
 ## Verified Web package
@@ -134,3 +133,33 @@ was rejected for missing isolation. The isolated case loaded the adapter,
 SharedArrayBuffer, ABI 4 layout 2 and complete function table. This checks
 package installation and loading, not persistent UI inventory or games.
 No game data, save files or audio sessions were opened.
+
+
+## 0.1.1 movie candidate
+
+CoreKit 15f329c33caa331a643a5fb3f138f2b5833faded, browser movie.cpp
+and bundled movie.js. The new SDK pin supersedes the previous build pin.
+Mediabunny 1.66.8 (MPL-2.0), sources and notices in shinki/licenses.
+The adapter copies only the validated, bounded movie name off the SAB
+before TextDecoder and passes decoder packets directly into shared memory.
+
+Original playAVI and playMPEG command entry points preserve the no-video,
+click, loop and SDL quit behavior. Read only exact, granted relative paths.
+Standalone MP4 is fetched through Manager readAt, outside the MEMFS mount.
+No archive movie extraction, filename substitution, seek, arbitrary AVI,
+external subtitle stream, async or position commands are added. Decoder
+support depends on browser codecs. The upstream stopBGM and repaint paths
+stay in the engine. Only actual dialogue glyphs feed the caption service.
+A cancelled session closes the decoder before joining the engine thread.
+The command waits on its own script thread. The Worker checks a bounded
+packet budget on the libretro tick, presents BGRA at source timestamps,
+and sends stereo s16 at 48 kHz to CoreKit, including final packet tails.
+Web SDL audio and the reported libretro sample rate both use 48 kHz.
+Native playback is unchanged and opt-in. No game compatibility assertion.
+
+A direct isolated Chrome Worker test of the new adapter with SAB, real
+FFmpeg H.264/AAC and silent MP4 signals yielded 24 frames and 48128 stereo
+sample pairs, and 24 frames and zero samples respectively. It rejected a
+short read and polling a cancelled handle. See shinki/check_web.py for the
+additional release installer and C++ driver checks. Tests use a clocked
+PCM sink and no game files. The dedicated test signals are never packaged.

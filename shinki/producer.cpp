@@ -79,4 +79,4 @@ static void flushDialogue() {
 }
 
 const RetroProducer producer = {"onscripter","onscripter-yuri","ONScripter Yuri",
-    "NScripter","nscripter",resolve,nullptr,flushDialogue,"0.1.0",nullptr,false};
+    "NScripter","nscripter",resolve,nullptr,flushDialogue,"0.1.1",nullptr,false};

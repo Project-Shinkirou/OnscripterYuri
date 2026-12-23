@@ -25,10 +25,23 @@ python shinki/assemble.py /absolute/path/to/CoreKit native
 ```
 
 Use MinGW-w64 for native Windows. CoreKit revision
-c727bf162d479431254d859184dfad5d27778a6a is the reference checkout.
+15f329c33caa331a643a5fb3f138f2b5833faded is the reference checkout.
 For Web, use Emscripten 6.0.6 with pthread support, a private EM_CACHE,
 and the tagged Manager 0.7.0 package writer. See shinki/web.ps1 for
 the reference machine paths, toolchain, locking and assembly commands.
 Edit paths for another machine. The result needs a cross-origin-isolated
 Manager Worker. Run shinki/check_web.py with the Manager repository path.
 No game, platform runtime, font, key, or release artifact is bundled.
+
+
+## Browser movies
+
+Run python shinki/pin.py PATH_TO_COREKIT to extract the reviewed git revision
+to out/sdk-movie. The local native and Web scripts look there. For the bundled
+adapter, run npm ci --prefix shinki --ignore-scripts --no-audit --no-fund,
+then node shinki/bundle.mjs. The checked-in adapter is a self-contained ESM,
+built from adapter.entry.js, the pinned CoreKit movie.js and unmodified
+Mediabunny 1.66.8. See shinki/licenses/SOURCES.md for source access.
+Use shinki/check_media.ps1 to compile the test-only driver and create short
+audio/video test signals, then run shinki/check_web.py as described above.
+These checks do not open games and output PCM only to a clocked null sink.

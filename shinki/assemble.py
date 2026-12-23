@@ -38,12 +38,14 @@ elif sys.argv[2]=='native':
     from package import package
     deps=root/'src/onsyuri_libretro/deps'
     notices={p:(root/p).read_bytes() for p in ['LICENSE','shinki/MODIFICATIONS.md']}
+    for license_name in ['LICENSE-GPL-3.0','LICENSE-APACHE','LICENSE-MIT','SOURCES.md']:
+        notices['licenses/'+license_name]=(root/'shinki/licenses'/license_name).read_bytes()
     for p in ['SDL/LICENSE.txt','SDL_ttf/LICENSE.txt','SDL_image/LICENSE.txt','SDL_mixer/LICENSE.txt',
               'SDL_ttf/external/freetype/docs/FTL.TXT','bzip2/COPYING','lua/lua.h']:
         notices['licenses/'+p]=(deps/p).read_bytes()
     archive=out/'onscripter-yuri.zip'
     package(root,dll,archive,plugin='onscripter-yuri',family='onscripter',name='ONScripter Yuri',
-            version='0.1.0',files=notices)
+            version='0.1.1',files=notices)
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
         (out/'core.json').write_bytes(z.read('core.json'))

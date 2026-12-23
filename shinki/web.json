@@ -2,9 +2,9 @@
   "plugin_id": "onscripter-yuri",
   "family_id": "onscripter",
   "display_name": "ONScripter Yuri",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "prebuilt": "out",
-  "license": "GPL-2.0",
+  "license": "GPL-3.0-only (CoreKit SDK), GPL-2.0-or-later (ONScripter), MPL-2.0 (Mediabunny); see notices",
   "licenses": [
     "LICENSE",
     "shinki/MODIFICATIONS.md",
@@ -14,7 +14,12 @@
     "src/onsyuri_libretro/deps/SDL_ttf/LICENSE.txt",
     "src/onsyuri_libretro/deps/SDL_ttf/external/freetype/docs/FTL.TXT",
     "src/onsyuri_libretro/deps/bzip2/COPYING",
-    "src/onsyuri_libretro/deps/lua/lua.h"
+    "src/onsyuri_libretro/deps/lua/lua.h",
+    "shinki/licenses/LICENSE-GPL-3.0",
+    "shinki/licenses/LICENSE-APACHE",
+    "shinki/licenses/LICENSE-MIT",
+    "shinki/licenses/MEDIABUNNY-MPL-2.0.txt",
+    "shinki/licenses/SOURCES.md"
   ],
   "abi_layout": "53484b4900040002",
   "target": "wasm32-unknown-emscripten",
