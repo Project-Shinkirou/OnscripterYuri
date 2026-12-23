@@ -46,7 +46,7 @@ static bool resolve(const std::string &input, RetroGame *out, bool opening) try 
 #ifdef _WIN32
     auto base = std::getenv("LOCALAPPDATA");
 #else
-    auto base = std::getenv("XDG_DATA_HOME");
+    const char *base = std::getenv("XDG_DATA_HOME");
     std::string fallback;
     if (!base || !*base) {
         auto home = std::getenv("HOME");
