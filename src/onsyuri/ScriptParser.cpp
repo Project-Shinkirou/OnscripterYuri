@@ -560,7 +560,11 @@ void ScriptParser::writeLog( ScriptHandler::LogInfo &info )
 
     if (saveFileIOBuf( info.filename )){
         utils::printError("can't write %s\n", info.filename );
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit( -1 );
+#endif
     }
 }
 
@@ -599,7 +603,11 @@ void ScriptParser::errorAndExit( const char *str, const char *reason )
                  current_label_info.name,
                  current_line,
                  str );
+#ifdef SHINKI_YURI
+    throw -1;
+#else
     exit(-1);
+#endif
 }
 
 void ScriptParser::deleteNestInfo()
@@ -702,7 +710,11 @@ ScriptParser::EffectLink *ScriptParser::parseEffect(bool init_flag)
     }
 
     utils::printError( "Effect No. %d is not found.\n", tmp_effect.effect);
+#ifdef SHINKI_YURI
+    throw -1;
+#else
     exit(-1);
+#endif
 
     return NULL;
 }

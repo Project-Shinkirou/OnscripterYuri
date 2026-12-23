@@ -1,0 +1,51 @@
+"""Assemble native and browser outputs from the same CoreKit checkout."""
+import json,sys,subprocess,zipfile
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+sdk=Path(sys.argv[1]).resolve()/'Source/SDK'
+bridge=sdk/'shinki-emu-libretro'
+out=root/'out'
+name='shinki_emu_onscripter_yuri'
+if sys.argv[2]=='web':
+    web=root/'web-build'
+    out.mkdir(exist_ok=True)
+    js=(web/(name+'.mjs')).read_text(encoding='utf8')
+    bindings=(sdk/'shinki-emu-browser/bindings.js').read_text(encoding='utf8')
+    # Manager imports bindings from a transient blob URL. A sibling mjs URL
+    # cannot be resolved from it. Keep a private worker URL for this module.
+    sibling = 'new URL("'+name+'.mjs", import.meta.url)'
+    if js.count(sibling) != 1:
+        raise RuntimeError("Review Emscripten pthread worker bootstrap")
+    worker = 'const yuriWorkerURL=URL.createObjectURL(new Blob(['+json.dumps(js)+'],{type:"text/javascript"}));\n'
+    js = js.replace(sibling,'yuriWorkerURL')
+    # Pthreads imports its shared memory. Expose the same object to checkedQuery.
+    bindings=bindings.replace('let exports', 'let exports, importedMemory').replace(
+        'const inst=new WebAssembly.Instance(mod,imports)',
+        'importedMemory=Object.values(imports).flatMap(x=>Object.values(x)).find(x=>x instanceof WebAssembly.Memory)\n   const inst=new WebAssembly.Instance(mod,imports)'
+    ).replace('return {...exports,','return {...exports,memory:exports.memory??importedMemory,')
+    glue=worker+js.replace('export default createCore;','')+'\n'+bindings+'\n'+(bridge/'bindings.js').read_text()
+    (out/'core.js').write_text(glue,encoding='utf8')
+    (out/'core_bg.wasm').write_bytes((web/(name+'.wasm')).read_bytes())
+    import runpy
+    manager=Path(sys.argv[3])
+    writer=web/'manager_web.py'
+    writer.write_bytes(subprocess.check_output(['git','show','0.7.0:Platforms/Web/web.py'],cwd=manager))
+    runpy.run_path(str(writer))['package_core'](root, root/'shinki/web.json',out,out,'')
+elif sys.argv[2]=='native':
+    dll=out/(name+'.dll')
+    subprocess.run([sys.executable,str(root/'shinki/check.py'),str(dll)],check=True)
+    sys.path.insert(0,str(bridge))
+    from package import package
+    deps=root/'src/onsyuri_libretro/deps'
+    notices={p:(root/p).read_bytes() for p in ['LICENSE','shinki/MODIFICATIONS.md']}
+    for p in ['SDL/LICENSE.txt','SDL_ttf/LICENSE.txt','SDL_image/LICENSE.txt','SDL_mixer/LICENSE.txt',
+              'SDL_ttf/external/freetype/docs/FTL.TXT','bzip2/COPYING','lua/lua.h']:
+        notices['licenses/'+p]=(deps/p).read_bytes()
+    archive=out/'onscripter-yuri.zip'
+    package(root,dll,archive,plugin='onscripter-yuri',family='onscripter',name='ONScripter Yuri',
+            version='0.1.0',files=notices)
+    with zipfile.ZipFile(archive) as z:
+        assert z.testzip() is None
+        (out/'core.json').write_bytes(z.read('core.json'))
+else:
+    raise ValueError('expected native or web')

@@ -72,7 +72,7 @@ void ONScripter::shiftHalfPixelY(SDL_Surface *surface)
     SDL_UnlockSurface( surface );
 }
 
-void ONScripter::drawGlyph( SDL_Surface *dst_surface, FontInfo *info, SDL_Color &color, char* text, int xy[2], AnimationInfo *cache_info, SDL_Rect *clip, SDL_Rect &dst_rect )
+void ONScripter::drawGlyph( SDL_Surface *dst_surface, FontInfo *info, SDL_Color &color, char* text, int xy[2], AnimationInfo *cache_info, SDL_Rect *clip, SDL_Rect &dst_rect, bool dialogue )
 {
     unsigned short unicode;
     if (IS_TWO_BYTE(text[0])){
@@ -90,6 +90,16 @@ void ONScripter::drawGlyph( SDL_Surface *dst_surface, FontInfo *info, SDL_Color 
         else unicode = text[0];
     }
 
+#ifdef SHINKI_YURI
+    if (dialogue && unicode >= 32 && !(unicode >= 0xd800 && unicode <= 0xdfff)) {
+        unsigned char bytes[4] = {};
+        coding2utf16->convUTF16ToUTF8(bytes, unicode);
+        extern void yuriDialogue(const char *);
+        yuriDialogue(reinterpret_cast<const char *>(bytes));
+    }
+#else
+    (void)dialogue;
+#endif
     int minx, maxx, miny, maxy, advanced;
 #if 0
     if (TTF_GetFontStyle( (TTF_Font*)info->ttf_font[0] ) !=
@@ -192,8 +202,14 @@ void ONScripter::drawChar( char* text, FontInfo *info, bool flush_flag, bool loo
     if ( info->ttf_font[0] == NULL ){
         if ( info->openFont( font_file, screen_ratio1, screen_ratio2 ) == NULL ){
             utils::printError("can't open font file: %s\n", font_file );
-            quit();
+            #ifndef SHINKI_YURI
+    quit();
+    #endif
+#ifdef SHINKI_YURI
+            throw -1;
+#else
             exit(-1);
+#endif
         }
     }
 #if defined(PSP)
@@ -227,7 +243,7 @@ void ONScripter::drawChar( char* text, FontInfo *info, bool flush_flag, bool loo
     
         SDL_Color color = {info->color[0], info->color[1], info->color[2]};
         SDL_Rect dst_rect;
-        drawGlyph( surface, info, color, text2, xy, cache_info, clip, dst_rect );
+        drawGlyph( surface, info, color, text2, xy, cache_info, clip, dst_rect, lookback_flag );
 
         if ( surface == accumulation_surface &&
              !flush_flag &&
@@ -813,7 +829,13 @@ void ONScripter::processEOT()
 
     if (!sentence_font.isLineEmpty() && !new_line_skip_flag){
         // if sentence_font.isLineEmpty() is true, newPage() might be already issued
-        if (!sentence_font.isEndOfLine()) current_page->add( 0x0a );
+        if (!sentence_font.isEndOfLine()) {
+            current_page->add( 0x0a );
+#ifdef SHINKI_YURI
+            extern void yuriDialogue(const char *);
+            yuriDialogue("\n");
+#endif
+        }
         sentence_font.newLine();
     }
 

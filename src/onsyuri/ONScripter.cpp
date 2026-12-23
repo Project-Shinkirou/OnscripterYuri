@@ -135,7 +135,11 @@ void ONScripter::initSDL()
 
     if ( SDL_Init( SDL_INIT_VIDEO | SDL_INIT_TIMER  ) < 0 ){
         utils::printError("Couldn't initialize SDL: %s\n", SDL_GetError());
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit(-1);
+#endif
     }
 
     if( SDL_Init(SDL_INIT_AUDIO) < 0)
@@ -146,7 +150,11 @@ void ONScripter::initSDL()
 #ifdef USE_CDROM
     if( cdaudio_flag && SDL_InitSubSystem( SDL_INIT_CDROM ) < 0 ){
         utils::printError("Couldn't initialize CD-ROM: %s\n", SDL_GetError());
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit(-1);
+#endif
     }
 #endif
 
@@ -165,7 +173,11 @@ void ONScripter::initSDL()
     /* Initialize SDL */
     if ( TTF_Init() < 0 ){
         utils::printError("can't initialize SDL TTF\n");
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit(-1);
+#endif
     }
 
     screen_bpp = 32;
@@ -246,7 +258,11 @@ void ONScripter::initSDL()
     window = SDL_CreateWindow(NULL, window_x, window_y, screen_device_width, screen_device_height, window_flag);
     if (window == NULL) {
         utils::printError("Could not create window: %s\n", SDL_GetError());
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit(-1);
+#endif
     }
     Uint32 render_flag = SDL_RENDERER_ACCELERATED;
     if (vsync) render_flag |= SDL_RENDERER_PRESENTVSYNC;
@@ -258,7 +274,11 @@ void ONScripter::initSDL()
     }
     if (renderer == NULL) {
         utils::printError("Could not create renderer: %s\n", SDL_GetError());
+#ifdef SHINKI_YURI
+        throw -1;
+#else
         exit(-1);
+#endif
     }
 
     if(!stretch_mode && !(force_window_height && force_window_width))
@@ -1226,6 +1246,10 @@ void ONScripter::deleteSelectLink()
 
 void ONScripter::clearCurrentPage()
 {
+#ifdef SHINKI_YURI
+    extern void yuriDialogue(const char *);
+    yuriDialogue(nullptr);
+#endif
     sentence_font.clear();
 
     int num = (sentence_font.num_xy[0]*2+1)*sentence_font.num_xy[1];

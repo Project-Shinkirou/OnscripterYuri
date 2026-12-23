@@ -32,7 +32,12 @@
 #define MAX_DUST_COUNT    10
 #define MAX_SCRATCH_COUNT  6
 
+#ifdef SHINKI_YURI
+extern ONScripter *yuri_instance;
+#define ons (*yuri_instance)
+#else
 extern ONScripter ons;
+#endif
 
 static int scratch_count;    // Number of scratches visible.
 

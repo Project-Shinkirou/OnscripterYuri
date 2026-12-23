@@ -34,7 +34,12 @@
 #include <SDL2/SDL_image.h>
 #endif
 
+#ifdef SHINKI_YURI
+extern ONScripter *yuri_instance;
+#define ons (*yuri_instance)
+#else
 extern ONScripter ons;
+#endif
 
 static const float FURU_RATE_COEF = 0.2;
 static float *base_disp_table = NULL;

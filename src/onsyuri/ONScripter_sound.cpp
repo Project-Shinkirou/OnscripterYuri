@@ -371,7 +371,10 @@ int ONScripter::playMPEG(const char *filename, bool click_flag, bool loop_flag)
         if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )
             absolute_filename[i] = DELIMITER;
     }
-#if !defined(WINRT) && (defined(WIN32) || defined(_WIN32))
+#if defined(SHINKI_YURI) && defined(_WIN32)
+    extern int yuriWindowsMovie(const char *, const char *, bool, bool);
+    ret = yuriWindowsMovie(archive_path, absolute_filename, click_flag, loop_flag);
+#elif !defined(WINRT) && (defined(WIN32) || defined(_WIN32))
     system(absolute_filename);
 #elif defined(IOS)
     playVideoIOS(absolute_filename, click_flag, loop_flag);
@@ -407,7 +410,10 @@ int ONScripter::playAVI( const char *filename, bool click_flag )
         if ( absolute_filename[i] == '/' || absolute_filename[i] == '\\' )
             absolute_filename[i] = DELIMITER;
     }
-#if !defined(WINRT) && (defined(WIN32) || defined(_WIN32))
+#if defined(SHINKI_YURI) && defined(_WIN32)
+    extern int yuriWindowsMovie(const char *, const char *, bool, bool);
+    ret = yuriWindowsMovie(archive_path, absolute_filename, click_flag, false);
+#elif !defined(WINRT) && (defined(WIN32) || defined(_WIN32))
     system(absolute_filename);
 #elif defined(IOS)
     playVideoIOS(absolute_filename, click_flag, loop_flag);

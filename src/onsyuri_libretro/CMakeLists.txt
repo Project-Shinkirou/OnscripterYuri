@@ -50,6 +50,17 @@ file(COPY deps/SDL_config.h DESTINATION ${CMAKE_SOURCE_DIR}/deps/SDL/include)
 file(COPY deps/SDL_dynapi.h DESTINATION ${CMAKE_SOURCE_DIR}/deps/SDL/src/dynapi)
 file(COPY deps/close_code.h DESTINATION ${CMAKE_SOURCE_DIR}/deps/SDL/include)
 
+if(SHINKI_KIT)
+  set(LIBRETRO_STATIC ON)
+  set(CMAKE_CXX_STANDARD 17)
+  file(GLOB headers deps/SDL/include/*.h)
+  file(COPY ${headers} deps/SDL_image/include/SDL_image.h deps/SDL_mixer/include/SDL_mixer.h deps/SDL_ttf/SDL_ttf.h DESTINATION ${CMAKE_BINARY_DIR}/include/SDL2)
+  include_directories(${CMAKE_BINARY_DIR}/include ${CMAKE_BINARY_DIR}/include/SDL2)
+  if(EMSCRIPTEN)
+    add_compile_options(-pthread -fexceptions)
+    add_link_options(-pthread -sPTHREAD_POOL_SIZE=6)
+  endif()
+else()
 # prepare <SDL2/*.h> headers directory for onsyuri
 file(CREATE_LINK ${CMAKE_SOURCE_DIR}/deps/SDL/include
   ${CMAKE_SOURCE_DIR}/deps/SDL/include/SDL2 SYMBOLIC)
@@ -60,6 +71,7 @@ file(CREATE_LINK ${CMAKE_SOURCE_DIR}/deps/SDL_mixer/include/SDL_mixer.h
 file(CREATE_LINK ${CMAKE_SOURCE_DIR}/deps/SDL_ttf/SDL_ttf.h
   ${CMAKE_SOURCE_DIR}/deps/SDL/include/SDL2/SDL_ttf.h SYMBOLIC)
 
+endif()
 add_library(sdl2 STATIC
   SDL_libretro.c
   deps/SDL/src/SDL.c
@@ -360,8 +372,25 @@ endif ()
 set_target_properties(onsyuri_libretro PROPERTIES PREFIX "")
 if (ANDROID)
   set_target_properties(onsyuri_libretro PROPERTIES SUFFIX "_android.so")
-elseif (EMSCRIPTEN)
+elseif (EMSCRIPTEN AND NOT SHINKI_KIT)
   set_target_properties(onsyuri_libretro PROPERTIES SUFFIX "${LIBRETRO_SUFFIX}.bc")
 elseif (LIBRETRO_STATIC)
   set_target_properties(onsyuri_libretro PROPERTIES SUFFIX "${LIBRETRO_SUFFIX}.a")
 endif ()
+
+if(SHINKI_KIT)
+  set_source_files_properties(SDL_libretro.c PROPERTIES COMPILE_DEFINITIONS SHINKI_YURI)
+  include(../../shinki/platform.cmake)
+  add_subdirectory("${SHINKI_KIT}/Source/SDK/shinki-emu-libretro" kit)
+  shinki_libretro_core(shinki_emu_onscripter_yuri
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../shinki/producer.cpp" "${CMAKE_CURRENT_SOURCE_DIR}")
+  target_compile_definitions(onsyuri_libretro PRIVATE SHINKI_YURI)
+  target_link_libraries(shinki_emu_onscripter_yuri PRIVATE onsyuri_libretro)
+  if(WIN32)
+    target_sources(shinki_emu_onscripter_yuri PRIVATE ../../shinki/movie.cpp)
+    target_include_directories(shinki_emu_onscripter_yuri PRIVATE deps/SDL/include)
+  endif()
+  if(MINGW)
+    target_link_options(shinki_emu_onscripter_yuri PRIVATE -static)
+  endif()
+endif()

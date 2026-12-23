@@ -949,7 +949,11 @@ void ScriptHandler::addStrAlias( const char *str1, const char *str2 )
 void ScriptHandler::errorAndExit( const char *str )
 {
     utils::printError( " **** Script error, %s [%s] ***\n", str, string_buffer);
+#ifdef SHINKI_YURI
+    throw -1;
+#else
     exit(-1);
+#endif
 }
 
 void ScriptHandler::addStringBuffer( char ch )
@@ -1458,7 +1462,11 @@ void ScriptHandler::parseStr( char **buf )
         }
         if ( !p_str_alias ){
             utils::printInfo("can't find str alias for %s...\n", alias_buf );
+#ifdef SHINKI_YURI
+            throw -1;
+#else
             exit(-1);
+#endif
         }
         current_variable.type |= VAR_CONST;
     }

@@ -1,4 +1,16 @@
+#ifdef SHINKI_YURI
+#include <atomic>
+#include <cstdlib>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+EM_JS(int, yuriEncoding, (), {
+    return {'GBK': 0, 'SHIFTJIS': 1, 'UTF-8': 2}[Module.yuriEncoding] || 0;
+});
+#endif
+static std::atomic<bool> yuri_finished{false};
+#else
 #include <libgen.h>
+#endif
 #include <stdarg.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -24,12 +36,27 @@ static retro_input_poll_t input_poll_cb;
 static retro_input_state_t input_state_cb;
 static retro_audio_sample_batch_t audio_batch_cb;
 
+#ifdef SHINKI_YURI
+static bool yuri_keys[RETROK_LAST];
+#endif
+struct YuriInputState {
+    bool joyLeft, joyRight;
+    int16_t keys[16], mouseLeft, mouseRight, x, y, pressed;
+    int prevX, prevY;
+    uint32_t frames;
+};
+static YuriInputState yuriInput{};
 static SDL_Thread* game_thread;
 static bool classical_mouse = false;
 static int mouse_joybtn = RETRO_DEVICE_ID_JOYPAD_SELECT;
 static double mouse_sensitivity = 1.0;
 
+#ifdef SHINKI_YURI
+ONScripter *yuri_instance = nullptr;
+#define ons (*yuri_instance)
+#else
 ONScripter ons;
+#endif
 Coding2UTF16* coding2utf16 = NULL;
 std::string g_stdoutpath = "stdout.txt";
 std::string g_stderrpath = "stderr.txt";
@@ -162,12 +189,29 @@ retro_get_system_av_info(struct retro_system_av_info* info)
 void
 retro_init(void)
 {
+#ifdef SHINKI_YURI
+    classical_mouse = false;
+    mouse_joybtn = RETRO_DEVICE_ID_JOYPAD_SELECT;
+    mouse_sensitivity = 1.0;
+#endif
     enum retro_pixel_format pixfmt = RETRO_PIXEL_FORMAT_XRGB8888;
     environ_cb(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &pixfmt);
 
     struct retro_variable var = { 0 };
     var.key = "onsyuri_script_encoding";
+#ifdef SHINKI_YURI
+#ifdef __EMSCRIPTEN__
+    const char *encodings[] = {"GBK", "SHIFTJIS", "UTF-8"};
+    const char *encoding = encodings[yuriEncoding()];
+#else
+    const char *encoding = std::getenv("SHINKI_ONSYURI_ENCODING");
+#endif
+    if (encoding && (!strcmp(encoding, "SHIFTJIS") || !strcmp(encoding, "UTF-8") || !strcmp(encoding, "GBK")))
+        var.value = encoding;
+    if (var.value || environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var)) {
+#else
     if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var)) {
+#endif
         if (strcmp(var.value, "SHIFTJIS") == 0) {
             coding2utf16 = new SJIS2UTF16();
         } else if (strcmp(var.value, "UTF-8") == 0) {
@@ -214,7 +258,12 @@ retro_init(void)
 static int
 game_main(void* data)
 {
+#ifdef SHINKI_YURI
+    try { ons.executeLabel(); } catch (...) { yuri_finished = true; return -1; }
+    yuri_finished = true;
+#else
     ons.executeLabel();
+#endif
     return 0;
 }
 
@@ -224,6 +273,20 @@ retro_load_game(const struct retro_game_info* game)
     if (!game)
         return false;
 
+#ifdef SHINKI_YURI
+    const char* save = nullptr;
+    if (!environ_cb(RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY, &save) || !save || !*save) return false;
+    try {
+    if (yuri_instance) return false;
+    if (!coding2utf16) coding2utf16 = new GBK2UTF16();
+    yuri_instance = new ONScripter();
+    extern void yuriDialogue(const char *);
+    yuriDialogue(nullptr);
+    yuri_finished = false;
+    memset(yuri_keys, 0, sizeof yuri_keys);
+    ons.setArchivePath(game->path);
+    ons.setSaveDir(save);
+#else
     struct stat sb;
     if (stat(game->path, &sb) == -1) {
         log_cb(RETRO_LOG_ERROR, "stat: %s\n", strerror(errno));
@@ -237,6 +300,7 @@ retro_load_game(const struct retro_game_info* game)
         chdir(gamedir);
     }
 
+#endif
     // Ignore SDL_AUDIODRIVER and SDL_VIDEODRIVER.
     SDL_SetHintWithPriority(SDL_HINT_AUDIODRIVER, "libretro", SDL_HINT_OVERRIDE);
     SDL_SetHintWithPriority(SDL_HINT_VIDEODRIVER, "libretro", SDL_HINT_OVERRIDE);
@@ -257,7 +321,12 @@ retro_load_game(const struct retro_game_info* game)
     };
     environ_cb(RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK, &keyboard);
 
+    yuriInput = {};
     game_thread = SDL_CreateThread(game_main, "onsyuri", NULL);
+#ifdef SHINKI_YURI
+    return game_thread != nullptr;
+    } catch (...) { return false; }
+#endif
     return true;
 }
 
@@ -269,6 +338,13 @@ retro_set_controller_port_device(unsigned port, unsigned device)
 void
 retro_deinit(void)
 {
+#ifdef SHINKI_YURI
+    delete yuri_instance;
+    yuri_instance = nullptr;
+    delete coding2utf16;
+    coding2utf16 = nullptr;
+    if (SDL_WasInit(0)) SDL_Quit();
+#endif
 }
 
 void
@@ -279,9 +355,9 @@ retro_reset(void)
 static void
 PumpJoypadEvents(void)
 {
-    static bool _left = false;
-    static bool _right = false;
-    static int16_t buttons[16] = { 0 };
+    auto &_left = yuriInput.joyLeft;
+    auto &_right = yuriInput.joyRight;
+    auto &buttons = yuriInput.keys;
     static const int bkeys[16] = {
         [RETRO_DEVICE_ID_JOYPAD_B] = SDLK_SPACE,
         [RETRO_DEVICE_ID_JOYPAD_Y] = SDLK_RCTRL,
@@ -375,8 +451,8 @@ PumpMouseEvents(void)
 #define MOUSE(X) input_state_cb(0, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_##X)
 #define POINTER(X) input_state_cb(0, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_##X)
     if (classical_mouse) {
-        static int16_t _left = 0;
-        static int16_t _right = 0;
+        auto &_left = yuriInput.mouseLeft;
+        auto &_right = yuriInput.mouseRight;
         int16_t dx     = MOUSE(X);
         int16_t dy     = MOUSE(Y);
         int16_t left  = MOUSE(LEFT);
@@ -395,9 +471,9 @@ PumpMouseEvents(void)
         }
 
     } else {
-        static int16_t _x = 0;
-        static int16_t _y = 0;
-        static int16_t _pressed = 0;
+        auto &_x = yuriInput.x;
+        auto &_y = yuriInput.y;
+        auto &_pressed = yuriInput.pressed;
 
         int width = ons.getWidth();
         int height = ons.getHeight();
@@ -434,9 +510,9 @@ PumpMouseEvents(void)
 static void
 mouse_autohide(void)
 {
-    static int prev_x = 0;
-    static int prev_y = 0;
-    static uint32_t frames = 0;
+    auto &prev_x = yuriInput.prevX;
+    auto &prev_y = yuriInput.prevY;
+    auto &frames = yuriInput.frames;
 
     if (!classical_mouse)
         return;
@@ -463,7 +539,22 @@ retro_run(void)
 {
     int x, y;
 
+#ifdef SHINKI_YURI
+    if (yuri_finished) {
+        environ_cb(RETRO_ENVIRONMENT_SHUTDOWN, nullptr);
+        return;
+    }
+#endif
     input_poll_cb();
+#ifdef SHINKI_YURI
+    for (unsigned key = 0; key < RETROK_LAST; ++key) {
+        bool down = input_state_cb(0, RETRO_DEVICE_KEYBOARD, 0, key) != 0;
+        if (down != yuri_keys[key]) {
+            yuri_keys[key] = down;
+            SDL_libretro_KeyboardCallback(down, key, 0, 0);
+        }
+    }
+#endif
     PumpJoypadEvents();
     PumpMouseEvents();
 
@@ -518,6 +609,10 @@ retro_unload_game(void)
     SDL_Event event = { SDL_QUIT };
     SDL_PushEvent(&event);
     SDL_WaitThread(game_thread, NULL);
+#ifdef SHINKI_YURI
+    game_thread = nullptr;
+    try { ons.yuriShutdown(); } catch (...) { SDL_Quit(); }
+#endif
 }
 
 unsigned

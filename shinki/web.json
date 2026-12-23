@@ -1,0 +1,23 @@
+{
+  "plugin_id": "onscripter-yuri",
+  "family_id": "onscripter",
+  "display_name": "ONScripter Yuri",
+  "version": "0.1.0",
+  "prebuilt": "out",
+  "license": "GPL-2.0",
+  "licenses": [
+    "LICENSE",
+    "shinki/MODIFICATIONS.md",
+    "src/onsyuri_libretro/deps/SDL/LICENSE.txt",
+    "src/onsyuri_libretro/deps/SDL_image/LICENSE.txt",
+    "src/onsyuri_libretro/deps/SDL_mixer/LICENSE.txt",
+    "src/onsyuri_libretro/deps/SDL_ttf/LICENSE.txt",
+    "src/onsyuri_libretro/deps/SDL_ttf/external/freetype/docs/FTL.TXT",
+    "src/onsyuri_libretro/deps/bzip2/COPYING",
+    "src/onsyuri_libretro/deps/lua/lua.h"
+  ],
+  "abi_layout": "53484b4900040002",
+  "target": "wasm32-unknown-emscripten",
+  "requiresSharedMemory": true,
+  "captions": true
+}

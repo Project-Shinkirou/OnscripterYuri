@@ -1,0 +1,11 @@
+#include "SDL_config.h"
+#undef HAVE_GETAUXVAL
+#undef HAVE_SIGACTION
+#undef HAVE_SA_SIGACTION
+#undef HAVE_WCSCASECMP
+#undef HAVE_WCSNCASECMP
+#undef HAVE_STRCASESTR
+#undef HAVE_SETENV
+#undef HAVE_UNSETENV
+#undef HAVE_INDEX
+#undef HAVE_RINDEX

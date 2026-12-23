@@ -2879,9 +2879,15 @@ int ONScripter::erasetextwindowCommand()
 
 int ONScripter::endCommand()
 {
+    #ifndef SHINKI_YURI
     quit();
+    #endif
     stopSMPEG();
+#ifdef SHINKI_YURI
+    throw 0;
+#else
     exit(0);
+#endif
     return RET_CONTINUE; // dummy
 }
 

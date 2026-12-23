@@ -4,7 +4,9 @@
 #include "./deps/SDL/src/events/SDL_keyboard_c.h"
 #include "./deps/SDL/src/events/SDL_mouse_c.h"
 #include "./deps/SDL/src/video/SDL_sysvideo.h"
+#ifndef SHINKI_YURI
 #include "cursor_png.h"
+#endif
 
 static SDL_Surface* _cursor = NULL;
 static SDL_Surface* _surface_fb = NULL;         // backbuffer
@@ -26,7 +28,28 @@ VideoInit(SDL_VideoDevice* device)
     mode.driverdata = NULL;
     SDL_AddBasicVideoDisplay(&mode);
 
+#ifdef SHINKI_YURI
+    /* Original high contrast pointer. No desktop theme assets required. */
+    _cursor = SDL_CreateRGBSurfaceWithFormat(0, 14, 19, 32, SDL_PIXELFORMAT_RGBA32);
+    if (_cursor) {
+        SDL_FillRect(_cursor, NULL, 0);
+        const Uint32 edge = SDL_MapRGBA(_cursor->format, 16, 24, 36, 255);
+        const Uint32 center = SDL_MapRGBA(_cursor->format, 236, 252, 255, 255);
+        for (int y = 0; y < 18; ++y) {
+            const int width = y < 12 ? y + 1 : (18 - y);
+            SDL_Rect line = {0, y, width, 1};
+            SDL_FillRect(_cursor, &line, edge);
+            if (width > 3 && y != 11) {
+                line.x = 1;
+                line.w = width - 3;
+                SDL_FillRect(_cursor, &line, center);
+            }
+        }
+        SDL_SetSurfaceBlendMode(_cursor, SDL_BLENDMODE_BLEND);
+    }
+#else
     _cursor = IMG_Load_RW(SDL_RWFromConstMem(cursor_png, cursor_png_len), 1);
+#endif
     if (_cursor == NULL) {
         return -1;
     }
@@ -44,6 +67,7 @@ VideoFree(SDL_VideoDevice* device)
 {
     SDL_free(device);
     SDL_FreeSurface(_cursor);
+    _cursor = NULL;
 }
 
 static void
@@ -174,14 +198,26 @@ AudioOpen(SDL_AudioDevice* device, const char* devname)
     device->spec.samples = 44100 / 60;
     SDL_CalculateAudioSpec(&device->spec);
     _audio = device;
+#ifndef SHINKI_YURI
     SDL_CreateThread(audio_run, "audio", NULL);
+#endif
     return 0;
 }
+
+#ifdef SHINKI_YURI
+static void YuriAudioClose(SDL_AudioDevice *device)
+{
+    if (device == _audio) _audio = NULL;
+}
+#endif
 
 static SDL_bool
 AudioInit(SDL_AudioDriverImpl* impl)
 {
     impl->OpenDevice = AudioOpen;
+#ifdef SHINKI_YURI
+    impl->CloseDevice = YuriAudioClose;
+#endif
     impl->HasCaptureSupport = SDL_FALSE;
     impl->AllowsArbitraryDeviceNames = SDL_TRUE;
     impl->ProvidesOwnCallbackThread = SDL_TRUE;
@@ -226,7 +262,25 @@ SDL_libretro_ProduceAudio(retro_audio_sample_batch_t audio_batch_cb)
     static int16_t buffer[2048]; // 2048 >= 44100 / 60 * 2
     if (_audio == NULL)
         return;
+#ifdef SHINKI_YURI
+    /* Use the frontend tick as the sole callback clock. */
+    SDL_LockAudioDevice(_audio->id);
+    SDL_memset(buffer, 0, sizeof buffer);
+    if (!SDL_AtomicGet(&_audio->paused) && _audio->stream) {
+        for (int i = 0; i < 16 && SDL_AudioStreamAvailable(_audio->stream) < (int)_audio->spec.size; ++i) {
+            _audio->callbackspec.callback(_audio->callbackspec.userdata,
+                _audio->work_buffer, _audio->callbackspec.size);
+            if (SDL_AudioStreamPut(_audio->stream, _audio->work_buffer, _audio->callbackspec.size) < 0) break;
+        }
+        SDL_AudioStreamGet(_audio->stream, buffer, _audio->spec.size);
+    }
+    if (!SDL_AtomicGet(&_audio->paused) && !_audio->stream)
+        _audio->callbackspec.callback(_audio->callbackspec.userdata,
+            (Uint8*)buffer, _audio->spec.size);
+    SDL_UnlockAudioDevice(_audio->id);
+#else
     SDL_AudioStreamGet(_audio->stream, buffer, _audio->spec.size);
+#endif
     audio_batch_cb(buffer, _audio->spec.samples);
 }
 
