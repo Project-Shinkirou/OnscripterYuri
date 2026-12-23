@@ -1,7 +1,7 @@
 # Dependency sources
 
-CoreKit 15f329c33caa331a643a5fb3f138f2b5833faded
-https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit/tree/15f329c33caa331a643a5fb3f138f2b5833faded
+CoreKit b521f323d8ae3d6fedbe38d842fab1955886271f
+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit/tree/b521f323d8ae3d6fedbe38d842fab1955886271f
 SDK GPL-3.0-only. ABI Apache-2.0. Original MIT notice retained.
 
 Mediabunny 1.66.8, MPL-2.0, unmodified JS library bundled by esbuild.

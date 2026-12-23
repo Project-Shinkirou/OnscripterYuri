@@ -25,7 +25,14 @@ python shinki/assemble.py /absolute/path/to/CoreKit native
 ```
 
 Use MinGW-w64 for native Windows. CoreKit revision
-15f329c33caa331a643a5fb3f138f2b5833faded is the reference checkout.
+b521f323d8ae3d6fedbe38d842fab1955886271f is the reference checkout.
+For x86_64 Linux configure the same source with -B out/linux and
+-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--no-undefined, then build the same target
+in out/linux. Run python3 shinki/assemble.py /absolute/path/to/CoreKit linux.
+On Windows this packaging mode invokes Arch WSL for the ELF query.
+The Linux save directory is under XDG_DATA_HOME or ~/.local/share.
+Linux has no native embedded movie backend in this build.
+
 For Web, use Emscripten 6.0.6 with pthread support, a private EM_CACHE,
 and the tagged Manager 0.7.0 package writer. See shinki/web.ps1 for
 the reference machine paths, toolchain, locking and assembly commands.
@@ -37,7 +44,7 @@ No game, platform runtime, font, key, or release artifact is bundled.
 ## Browser movies
 
 Run python shinki/pin.py PATH_TO_COREKIT to extract the reviewed git revision
-to out/sdk-movie. The local native and Web scripts look there. For the bundled
+to out/sdk-b521f32. The local native and Web scripts look there. For the bundled
 adapter, run npm ci --prefix shinki --ignore-scripts --no-audit --no-fund,
 then node shinki/bundle.mjs. The checked-in adapter is a self-contained ESM,
 built from adapter.entry.js, the pinned CoreKit movie.js and unmodified

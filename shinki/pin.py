@@ -1,7 +1,7 @@
 """Materialize the reviewed SDK subset without changing the shared checkout."""
 from pathlib import Path
 import io, subprocess, sys, zipfile
-PIN='15f329c33caa331a643a5fb3f138f2b5833faded'
+PIN='b521f323d8ae3d6fedbe38d842fab1955886271f'
 paths=['Source/SDK/shinki-emu-libretro','Source/SDK/shinki-emu-browser','Source/FamilyApi/shinki-emu-abi/include']
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
@@ -9,7 +9,7 @@ if __name__=='__main__':
     raw=subprocess.check_output(['git','-C',str(checkout),'archive','--format=zip',PIN,*paths])
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         assert z.comment.decode()==PIN
-        target=root/'out/sdk-movie'
+        target=root/'out/sdk-b521f32'
         for info in z.infolist():
             if info.is_dir(): continue
             dst=target/info.filename

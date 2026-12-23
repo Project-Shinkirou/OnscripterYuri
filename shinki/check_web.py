@@ -38,7 +38,7 @@ entry.update(platform='web-wasm32',license=json.loads(files['/web.json'])['licen
 files['/entry.json']=json.dumps(entry).encode()
 files['/media-probe.js']=(root/'web-build/media-probe.mjs').read_bytes()
 files['/movie_check.js']=(root/'shinki/movie_check.js').read_bytes()
-for name in ('media-probe.wasm','tone.mp4','silent.mp4'):
+for name in ('media-probe.wasm','tone.mp4','silent.mp4','tone441.mp4'):
     files['/'+name]=(root/'web-build'/name).read_bytes()
 files['/worker.js']=b"""
 import {instantiate} from './core-loader.js'

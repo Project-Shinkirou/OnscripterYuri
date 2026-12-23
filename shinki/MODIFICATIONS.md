@@ -6,7 +6,7 @@ notices. Preserve them and supply corresponding source for any redistribution.
 The six gitlinks pin SDL, SDL_image, SDL_mixer, SDL_ttf, bzip2 and Lua. Also
 initialize SDL_ttf/external/freetype at d3a395b5fe515fd5c31d263bfc03fd85dd381a8f.
 SDL components carry zlib notices, Lua MIT, bzip2 its own COPYING and FreeType
-FTL/GPL. Review embedded codecs, cursor and complete source offer before release.
+FTL/GPL. Review embedded codecs and complete source offer before release. The standalone cursor asset is excluded.
 No ROMs, fonts, games or keys included.
 
 ## Source coverage and changes
@@ -22,17 +22,17 @@ readers, Lua, 1-byte text, custom layer effects and built-ins stay upstream.
 | --- | --- | --- |
 | Detection | onscripter-yuri in onscripter, directory only. Ordered script selection. Read-only label check for 0.txt/00.txt. Binary detection relies on Manager family validation and nonempty files. | Multi-file text labels, nonstandard scripts and nt2/nt3 detection. No key table support. |
 | VM | libretro game thread executes original labels. Session owns the engine, including the two built-in layers. Engine exits are caught at the adapter boundary. | Cancellation during blocking commands, script errors, repeat open and teardown. |
-| Saves | Explicit setArchivePath and setSaveDir replace process chdir. Native path under LOCALAPPDATA/ShinkiEMU/onscripter-yuri keyed by canonical game path. Browser /save maps to .shinki/onscripter-yuri/. | Lua and other direct file operations are not sandboxed. Save round trip and non-ASCII paths unverified. |
-| Text | Original GBK, Shift-JIS and UTF-8 option code, SDL_ttf/FreeType. GBK default. | Manager runtime option editing and captions absent. User game font required. |
+| Saves | Explicit setArchivePath and setSaveDir replace process chdir. Native path under LOCALAPPDATA/ShinkiEMU/onscripter-yuri keyed by canonical game path. Linux uses XDG_DATA_HOME or ~/.local/share. Browser /save maps to .shinki/onscripter-yuri/. | Lua and other direct file operations are not sandboxed. Save round trip and non-ASCII paths unverified. |
+| Text | Original GBK, Shift-JIS and UTF-8 option code, SDL_ttf/FreeType. GBK default. | Manager setting UI and live caption accuracy unverified. User game font required. |
 | Graphics and input | Original software SDL libretro framebuffer XRGB8888, pointer/joypad and polled keyboard transitions enter CoreKit. | Render, pause, focus, joypad and touch untested. GLES and independent movie backends are outside upstream libretro build. |
-| Sound | Upstream WAV, minimp3, STB Vorbis. SDL mixer runs on retro_run ticks with 44100 Hz stereo S16 PCM and no detached audio producer. | PCM continuity and device teardown untested. CoreKit native bridge uses WinMM. No game sessions or audio opened here. |
-| Web | Emscripten pthread build, CoreKit browser and libretro bindings, Worker adapter and bounded 1 GiB memory mount. | Needs isolated origin, pthread boot, save flushing and Worker validation. |
-| Other platforms | Upstream launcher sources unchanged. | CoreKit libretro CMake currently provides only Windows and Emscripten. Linux, macOS, mobile and consoles require a portable host backend. |
+| Sound | Upstream WAV, minimp3, STB Vorbis. SDL mixer runs on retro_run ticks with 44100 Hz native or 48000 Hz Web stereo S16 PCM and no detached audio producer. | PCM continuity and device teardown untested. CoreKit Windows bridge uses WinMM. No game sessions or audio opened here. |
+| Web | Emscripten pthread build, CoreKit browser and libretro bindings, Worker adapter and bounded 1 GiB memory mount. | Isolated origin required. Gameplay pthread startup and save flushing unverified. |
+| Other platforms | Upstream launcher sources unchanged. | CoreKit libretro CMake currently provides Windows, Linux and Emscripten. macOS, mobile and consoles require a portable host backend. |
 
 ## Local workflow
 
 Manager tag 0.7.0 pins e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922.
-Local SDK c727bf162d479431254d859184dfad5d27778a6a also uses ABI 4 layout
+Local SDK b521f323d8ae3d6fedbe38d842fab1955886271f also uses ABI 4 layout
 53484b4900040002. The local PowerShell scripts use a shared exclusive build
 lock, Ninja -j2 and local paths. Initialize submodules first. Upstream CMake
 copies three SDL headers into the SDL checkout and generates bz_version.h.
@@ -72,7 +72,7 @@ The initial native build was limited to installation checks. The new
 Windows candidate calls WinMM MCI with a typed path confined to the game root,
 no command line and an explicit media device. Separate-window audio requires
 SHINKI_ONSYURI_EXTERNAL_VIDEO=1 for interactive use. It defaults off. Availability
-depends on installed MCI codecs. The new files passed MinGW syntax checks.
+depends on installed MCI codecs. The new files were compiled and linked with MinGW.
 The updated Windows playback path has not undergone a gameplay test.
 
 The original glyph decoder feeds UTF-8 dialogue only for lookback text.
@@ -96,13 +96,9 @@ python shinki/check_web.py D:/Workspace/ShinkiEMU to exercise the packaged
 
 ## Coordination requests
 
-* CoreKit Source/SDK/shinki-emu-libretro/CMakeLists.txt currently rejects
-  native hosts outside WIN32. bridge.cpp lines 20-21, 65-67, 289-301,
-  420-425 and 526-534 couple non-Web exports and the clock to WinMM.
-  Add a portable visibility macro and reuse SDK PCM/null sink handling for
-  non-Windows and headless sessions. Preserve the existing clock thread,
-  frame leases, input state and Web pump. Enable PIC modules per supported
-  native toolchain and transport the host save root to RetroProducer.
+* Source/SDK/shinki-emu-libretro/CMakeLists.txt rejects macOS, mobile
+  and console targets. Add corresponding toolchain targets and verify
+  bridge.cpp host PCM, thread lifecycle and save-root integration.
 * The same bridge currently initializes options from producer defaults
   and core declarations. Expose a typed per-open configuration override
   before retro_init and advertise the field in describe. Retain the SDK
@@ -137,11 +133,11 @@ No game data, save files or audio sessions were opened.
 
 ## 0.1.1 movie candidate
 
-CoreKit 15f329c33caa331a643a5fb3f138f2b5833faded, browser movie.cpp
+CoreKit b521f323d8ae3d6fedbe38d842fab1955886271f, browser movie.cpp
 and bundled movie.js. The new SDK pin supersedes the previous build pin.
 Mediabunny 1.66.8 (MPL-2.0), sources and notices in shinki/licenses.
-The adapter copies only the validated, bounded movie name off the SAB
-before TextDecoder and passes decoder packets directly into shared memory.
+CoreKit handles SAB-backed paths. installMovie receives Mediabunny AudioResampler
+for conversion to 48 kHz stereo, including mono 44.1 kHz AAC.
 
 Original playAVI and playMPEG command entry points preserve the no-video,
 click, loop and SDL quit behavior. Read only exact, granted relative paths.

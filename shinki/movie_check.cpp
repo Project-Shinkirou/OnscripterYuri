@@ -22,7 +22,7 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE int startVideo(int silent) {
     movie.close();
     played = ticks = frames = audible = 0;
-    return movie.open(silent ? "silent.mp4" : "tone.mp4");
+    return movie.open(silent == 2 ? "tone441.mp4" : silent ? "silent.mp4" : "tone.mp4");
 }
 EMSCRIPTEN_KEEPALIVE int tickVideo() {
     ticks++;

@@ -43,7 +43,18 @@ static bool resolve(const std::string &input, RetroGame *out, bool opening) try 
 #ifdef __EMSCRIPTEN__
     fs::path save = "/save";
 #else
+#ifdef _WIN32
     auto base = std::getenv("LOCALAPPDATA");
+#else
+    auto base = std::getenv("XDG_DATA_HOME");
+    std::string fallback;
+    if (!base || !*base) {
+        auto home = std::getenv("HOME");
+        if (!home || !*home) return false;
+        fallback = std::string(home) + "/.local/share";
+        base = fallback.c_str();
+    }
+#endif
     if (!base || !*base) return false;
     uint64_t key = 14695981039346656037ULL;
     for (unsigned char c : out->content) key = (key ^ c) * 1099511628211ULL;

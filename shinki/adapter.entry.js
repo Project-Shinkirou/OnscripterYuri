@@ -1,15 +1,7 @@
 import {installMovie} from 'corekit-movie'
+import {AudioResampler} from 'movie-resampler'
 export function prepareMedia(m,host) {
-  installMovie(m,host)
-  // TextDecoder in Chrome rejects SharedArrayBuffer-backed views. Copy
-  // only the bounded path, retaining the original shared heap for packets.
-  const open = m.shinkiMovie.open
-  m.shinkiMovie.open = (heap,ptr,len,...limits) => {
-    if (!ptr || !len || len > 4096 || ptr + len > heap.byteLength) return 0
-    const name = new Uint8Array(len + 1)
-    name.set(heap.subarray(ptr, ptr + len),1)
-    return open(name,1,len,...limits)
-  }
+  installMovie(m,host,AudioResampler)
 }
 export function open(module, query, host) {
   const m = module.instance(), fs = m.FS

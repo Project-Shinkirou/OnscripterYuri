@@ -1,6 +1,6 @@
 import createProbe from '/media-probe.js'
 export async function exercise(adapter, runtime) {
-  const paths=['tone.mp4','silent.mp4']
+  const paths=['tone.mp4','silent.mp4','tone441.mp4']
   const files=await Promise.all(paths.map(async name=>new Uint8Array(await (await fetch('/'+name)).arrayBuffer())))
   let short=false, reads=0, largest=0
   const host={paths,files:files.map(a=>({size:a.length})),readAt(id,at,dst) {
@@ -23,7 +23,7 @@ export async function exercise(adapter, runtime) {
   adapter.prepareMedia(probe,host)
   if(!probe._startVideo(0)||probe._stopVideo()!==5)throw Error('Missing cancel')
   const results=[]
-  for (const [silent,fail] of [[0,true],[0,false],[1,false]]) {
+  for (const [silent,fail] of [[0,true],[0,false],[1,false],[2,false]]) {
     short=fail
     if(!probe._startVideo(silent))throw Error('Movie open failed')
     let status=1
@@ -35,7 +35,7 @@ export async function exercise(adapter, runtime) {
     if(probe._stopVideo()!==5)throw Error('Handle survived close')
     if(fail) {
       if(status!==-1)throw Error('Short read was accepted')
-    } else if(status!==0 || frames!==24 || (silent?pcm!==0:pcm<80000) || time<48000 || time>50400) {
+    } else if(status!==0 || frames!==24 || (silent===1?pcm!==0:pcm<80000) || time<48000 || time>50400) {
       throw Error(JSON.stringify({status,frames,pcm,time}))
     }
     results.push({status,frames,pcm,time})
