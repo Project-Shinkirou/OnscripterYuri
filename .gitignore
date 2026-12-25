@@ -25,3 +25,4 @@ src/onsyuri_android/app/release/**
 /*.log
 /shinki/__pycache__/
 /shinki/node_modules/
+/target/

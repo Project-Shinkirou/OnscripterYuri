@@ -159,3 +159,32 @@ sample pairs, and 24 frames and zero samples respectively. It rejected a
 short read and polling a cancelled handle. See shinki/check_web.py for the
 additional release installer and C++ driver checks. Tests use a clocked
 PCM sink and no game files. The dedicated test signals are never packaged.
+
+## Native CoreKit candidate checks
+
+The `shinki` branch uses the CoreKit read-only candidate workflow. A pull
+request checks Linux x64. Manual validation also runs Windows x64. The bridge
+provides desktop native and Emscripten backends. This workflow covers only the
+two native backends. Web still uses the separate local Worker checks above.
+
+Initialize the six top-level gitlinks with `git submodule update --init`.
+Set `SHINKI_COREKIT_ROOT` to an unmodified checkout of the workflow's CoreKit
+commit. Use Ninja, CMake and GCC (MinGW-w64 on Windows), Python 3.11 or newer
+and Rust stable. From the adapter checkout run the matching command:
+
+~~~sh
+python .shinki/core-ci.py --target x86_64-unknown-linux-gnu --mode standalone --out out/ci-input
+python .shinki/core-ci.py --target x86_64-pc-windows-msvc --mode standalone --out out/ci-input
+~~~
+
+The entry point initializes the pinned nested FreeType gitlink. The locked
+Cargo library invokes CMake in a private source copy so the SDL and bzip2
+configuration steps do not modify the input repositories. The producer emits
+the linked library path and notices in Cargo OUT_DIR/core-build.json and
+queries its ABI without opening a game or audio device. CoreKit resolves the
+native and license closure from the corresponding cargo.jsonl.
+
+There is no package upload, release identity or publication step. Before
+distribution, review the upstream attribution, sequence, redistribution
+terms and the existing plugin ID `onscripter-yuri` versus the repository name
+`OnscripterYuri`. The normal CoreKit fork identity check requires exact names.

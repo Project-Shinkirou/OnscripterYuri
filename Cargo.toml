@@ -1,0 +1,10 @@
+[package]
+name = "shinki-onscripter-yuri-producer"
+version = "0.1.1"
+edition = "2024"
+publish = false
+license = "GPL-2.0-only"
+build = "shinki/build.rs"
+
+[lib]
+path = "shinki/lib.rs"

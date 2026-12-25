@@ -1,0 +1,33 @@
+name: ONScripter Yuri native candidate
+
+on:
+  pull_request:
+    branches: [shinki]
+    paths-ignore: ['**/*.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ons-yuri-candidate-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  native:
+    if: github.repository == 'Project-Shinkirou/OnscripterYuri'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"}]' || '[{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"},{"runner":"windows-2022","target":"x86_64-pc-windows-msvc"}]') }}
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@75a344142dff795d7978b09b820eb8bed7922f78
+    with:
+      corekit-rev: 75a344142dff795d7978b09b820eb8bed7922f78
+      candidate-only: true
+      platform-setup: true
+      submodules: 'true'
+      runner: ${{ matrix.runner }}
+      target: ${{ matrix.target }}
+      mode: standalone
+      producer: shinki-onscripter-yuri-producer
+      plugin-id: onscripter-yuri
