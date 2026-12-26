@@ -30,3 +30,14 @@ if(EMSCRIPTEN)
   set_source_files_properties(deps/SDL/src/cpuinfo/SDL_cpuinfo.c deps/SDL/src/thread/pthread/SDL_systhread.c
     PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/../../shinki/wasm.h")
 endif()
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+  # Use the same C decoders and libretro input as other desktop builds.
+  # The pinned SDL otherwise references Apple ImageIO and MFi glue.
+  target_compile_definitions(sdl2_image PRIVATE SDL_IMAGE_USE_COMMON_BACKEND)
+  set_source_files_properties(deps/SDL/src/joystick/SDL_joystick.c
+    PROPERTIES COMPILE_DEFINITIONS SDL_JOYSTICK_DISABLED)
+  # Keep stdio paths supplied by Manager, without an NSBundle lookup.
+  set_source_files_properties(deps/SDL/src/file/SDL_rwops.c
+    PROPERTIES COMPILE_DEFINITIONS SDL_FILE_DISABLED)
+endif()
