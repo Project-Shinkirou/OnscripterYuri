@@ -13,3 +13,14 @@ https://github.com/Vanilagy/mediabunny
 Preserve these notices and provide complete corresponding sources with
 distribution. Upstream ONScripter notices and the libretro dependency pins
 are in the producer repository. No third-party media is included.
+
+## Reproducing the release
+
+Use the adapter commit linked by the GitHub release, including all six gitlinks.
+Initialize the external/freetype gitlink under SDL_ttf at the recorded revision.
+The exact build commands and dependency revisions are in the adapter workflow,
+`.shinki/core-ci.py`, `shinki/native_build.py`, and `shinki/assemble.py`.
+The Web media adapter is built by `shinki/bundle.mjs` from the original
+CoreKit movie source noted above and the unmodified npm archive. The tagged
+source includes the adapter, engine and build scripts. The common bridge and
+ABI headers come from the CoreKit revision pinned in the adapter workflow.

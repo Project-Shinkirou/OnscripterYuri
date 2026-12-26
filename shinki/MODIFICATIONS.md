@@ -184,7 +184,7 @@ the linked library path and notices in Cargo OUT_DIR/core-build.json and
 queries its ABI without opening a game or audio device. CoreKit resolves the
 native and license closure from the corresponding cargo.jsonl.
 
-There is no package upload, release identity or publication step. Before
-distribution, review the upstream attribution, sequence, redistribution
-terms and the existing plugin ID `onscripter-yuri` versus the repository name
-`OnscripterYuri`. The normal CoreKit fork identity check requires exact names.
+The native and browser candidates use a common CoreKit verifier. The adapter
+package ID stays `onscripter-yuri` for the Project-Shinkirou/OnscripterYuri
+source subset. Manual verification never publishes. A release requires
+all three targets and their matching, tracked source attribution.

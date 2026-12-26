@@ -1,0 +1,10 @@
+{
+  "adapter_branch": "shinki",
+  "release_sequence": 1,
+  "upstream_identity": {
+    "repo": "https://github.com/YuriSizuku/OnscripterYuri",
+    "ref_kind": "branch",
+    "ref_name": "master",
+    "commit": "c8d053c1af1e80900974ee184d645b1bdf03bc74"
+  }
+}

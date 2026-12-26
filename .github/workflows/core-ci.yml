@@ -1,6 +1,8 @@
-name: ONScripter Yuri native candidate
+name: ONScripter Yuri package verification and release
 
 on:
+  push:
+    tags: ['0.7.4-shinki-1']
   pull_request:
     branches: [shinki]
     paths-ignore: ['**/*.md', 'docs/**']
@@ -14,16 +16,38 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  native:
-    if: github.repository == 'Project-Shinkirou/OnscripterYuri'
+  plan:
+    if: github.repository == 'Project-Shinkirou/OnscripterYuri' && (github.event_name != 'push' || github.event.created)
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+      targets: ${{ steps.targets.outputs.targets }}
+    steps:
+      - id: targets
+        shell: python
+        run: |
+          import json, os
+          rows = [
+              dict(target="x86_64-unknown-linux-gnu", runner="ubuntu-24.04"),
+              dict(target="x86_64-pc-windows-msvc", runner="windows-2022"),
+              dict(target="wasm32-unknown-emscripten", runner="ubuntu-24.04"),
+          ]
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              rows = rows[:1]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("matrix=" + json.dumps(dict(include=rows)), file=out)
+              print("targets=" + json.dumps([row["target"] for row in rows]), file=out)
+
+  build:
+    needs: plan
     strategy:
       fail-fast: false
-      matrix:
-        include: ${{ fromJSON(github.event_name == 'pull_request' && '[{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"}]' || '[{"runner":"ubuntu-24.04","target":"x86_64-unknown-linux-gnu"},{"runner":"windows-2022","target":"x86_64-pc-windows-msvc"}]') }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@75a344142dff795d7978b09b820eb8bed7922f78
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@957a1ad00ed95ec90d1d573d9f22734d94281b01
     with:
-      corekit-rev: 75a344142dff795d7978b09b820eb8bed7922f78
-      candidate-only: true
+      corekit-rev: 957a1ad00ed95ec90d1d573d9f22734d94281b01
+      attribution: .shinki/release-attribution.json
+      upload: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.event.created }}
       platform-setup: true
       submodules: 'true'
       runner: ${{ matrix.runner }}
@@ -31,3 +55,18 @@ jobs:
       mode: standalone
       producer: shinki-onscripter-yuri-producer
       plugin-id: onscripter-yuri
+
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created
+    needs: [plan, build]
+    permissions:
+      contents: write
+      actions: read
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@957a1ad00ed95ec90d1d573d9f22734d94281b01
+    with:
+      corekit-rev: 957a1ad00ed95ec90d1d573d9f22734d94281b01
+      plugin-id: onscripter-yuri
+      attribution: .shinki/release-attribution.json
+      targets: ${{ needs.plan.outputs.targets }}
+      artifact-pattern: 'standalone-onscripter-yuri-*'
