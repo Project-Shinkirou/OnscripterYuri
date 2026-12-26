@@ -1,5 +1,6 @@
 """CoreKit read-only native candidate entry point."""
 import argparse
+import platform
 import json
 import os
 from pathlib import Path
@@ -10,19 +11,26 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(os.getenv("SHINKI_COREKIT_ROOT", ROOT.parent / "corekit")).resolve()
-PIN = "3ba9bdbf92c73ce9da0954f90c7561cdd728201b"
+PIN = "323749bd1df7ea3bd613d2ec575493eaefe4b700"
 TARGETS = {"win32": "x86_64-pc-windows-msvc", "linux": "x86_64-unknown-linux-gnu"}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", required=True, choices=[*TARGETS.values(), "wasm32-unknown-emscripten"])
+    parser.add_argument("--target", required=True, choices=[
+        *TARGETS.values(), "aarch64-linux-android", "x86_64-linux-android",
+        "aarch64-apple-darwin", "x86_64-apple-darwin", "wasm32-unknown-emscripten"])
     parser.add_argument("--mode", required=True, choices=["standalone"])
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     web = args.target == "wasm32-unknown-emscripten"
-    if not web and TARGETS.get(sys.platform) != args.target:
-        parser.error("the query test requires a matching native x64 runner")
+    host = TARGETS.get(sys.platform)
+    if sys.platform == "darwin":
+        host = ("aarch64" if platform.machine() == "arm64" else "x86_64") + "-apple-darwin"
+    if args.target.endswith("-apple-darwin") and sys.platform != "darwin":
+        parser.error("macOS builds require the Apple SDK")
+    if args.target in TARGETS.values() and host != args.target:
+        parser.error("Windows and Linux require a native runner")
     os.chdir(ROOT)
     pin = subprocess.check_output(["git", "-C", KIT, "rev-parse", "HEAD"], text=True).strip()
     if pin != PIN:
@@ -63,7 +71,10 @@ def main():
     report = json.loads((build / "core-build.json").read_bytes())
     if report["target"] != args.target or report["plugin_id"] != "onscripter-yuri":
         parser.error("wrong target or producer")
-    subprocess.run([sys.executable, "-B", "shinki/check.py", report["native_library"]], check=True)
+    if host == args.target and os.getenv("SHINKI_VERIFY_DYNAMIC_LOAD") != "false":
+        subprocess.run([sys.executable, "-B", "shinki/check.py", report["native_library"]], check=True)
+    else:
+        print(f"Dynamic loading skipped for {args.target} on {host}. CoreKit static verification still required.")
 
 
 if __name__ == "__main__":

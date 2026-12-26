@@ -551,4 +551,16 @@
 /* #define SDL_HAVE_LIBDECOR_GET_MIN_MAX 1 */
 
 
+/* The libretro configuration is based on Linux. Keep the libretro drivers
+ * on macOS, but use Darwin's one-argument pthread_setname_np through SDL. */
+#if defined(__APPLE__) && defined(__MACH__)
+#undef HAVE_MALLOC_H
+#undef HAVE_GETAUXVAL
+#undef HAVE_MEMFD_CREATE
+#undef HAVE_POSIX_FALLOCATE
+#undef HAVE_SEM_TIMEDWAIT
+#undef HAVE_PTHREAD_SETNAME_NP
+#define HAVE_DLOPEN 1
+#endif
+
 #endif /* SDL_config_h_ */

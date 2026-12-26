@@ -14,6 +14,24 @@ shinki/MODIFICATIONS.md. The supported build here requires SHINKI_KIT.
 
 ## Build
 
+The CoreKit entry point builds Linux and Windows x64, Android arm64-v8a
+and x86_64, separate macOS arm64 and x86_64 slices, and the existing Web
+target. Set `SHINKI_COREKIT_ROOT` to the pinned checkout and initialize the
+six top-level submodules. For example, with Android NDK 30.0.16248370 in
+`ANDROID_NDK_HOME` and the corresponding Rust target installed, run
+
+```sh
+python .shinki/core-ci.py --target aarch64-linux-android --mode standalone --out out/arm
+```
+
+For macOS, run on a Mac with the macOS SDK and use `aarch64-apple-darwin`
+or `x86_64-apple-darwin`. CoreKit supplies a target-specific CMake
+toolchain for cross builds. The entry point preserves Cargo JSON and the
+native build report. Use the shared CoreKit closure and staging steps to
+verify release packages. Only a matching host can execute the ABI query.
+
+## Local development
+
 Use a dedicated checkout. Run from its root.
 
 ```sh
@@ -25,7 +43,7 @@ python shinki/assemble.py /absolute/path/to/CoreKit native
 ```
 
 Use MinGW-w64 for native Windows. CoreKit revision
-3ba9bdbf92c73ce9da0954f90c7561cdd728201b is the reference checkout.
+323749bd1df7ea3bd613d2ec575493eaefe4b700 is the reference checkout.
 For x86_64 Linux configure the same source with -B out/linux and
 -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--no-undefined, then build the same target
 in out/linux. Run python3 shinki/assemble.py /absolute/path/to/CoreKit linux.
@@ -44,7 +62,7 @@ No game, platform runtime, font, key, or release artifact is bundled.
 ## Browser movies
 
 Run python shinki/pin.py PATH_TO_COREKIT to extract the reviewed git revision
-to out/sdk-3ba9bdb. The local native and Web scripts look there. For the bundled
+to out/sdk-323749b. The local native and Web scripts look there. For the bundled
 adapter, run npm ci --prefix shinki --ignore-scripts --no-audit --no-fund,
 then node shinki/bundle.mjs. The checked-in adapter is a self-contained ESM,
 built from adapter.entry.js, the pinned CoreKit movie.js and unmodified

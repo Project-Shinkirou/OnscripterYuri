@@ -43,7 +43,16 @@ static bool resolve(const std::string &input, RetroGame *out, bool opening) try 
 #ifdef __EMSCRIPTEN__
     fs::path save = "/save";
 #else
-#ifdef _WIN32
+#if defined(__ANDROID__) || defined(__APPLE__)
+    const char *base = out->data_directory.c_str();
+    std::string fallback;
+    if (!*base) {
+        auto home = std::getenv("HOME");
+        if (!home || !*home) return false;
+        fallback = std::string(home) + "/.local/share";
+        base = fallback.c_str();
+    }
+#elif defined(_WIN32)
     auto base = std::getenv("LOCALAPPDATA");
 #else
     const char *base = std::getenv("XDG_DATA_HOME");
@@ -90,4 +99,4 @@ static void flushDialogue() {
 }
 
 const RetroProducer producer = {"onscripter","onscripter-yuri","ONScripter Yuri",
-    "NScripter","nscripter",resolve,nullptr,flushDialogue,"0.1.1",nullptr,false};
+    "NScripter","nscripter",resolve,nullptr,flushDialogue,"0.7.6-shinki-2",nullptr,false};

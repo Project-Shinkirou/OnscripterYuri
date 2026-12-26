@@ -2,7 +2,7 @@
   "plugin_id": "onscripter-yuri",
   "family_id": "onscripter",
   "display_name": "ONScripter Yuri",
-  "version": "0.1.1",
+  "version": "0.7.6-shinki-2",
   "prebuilt": "out",
   "license": "GPL-3.0-only (CoreKit SDK), GPL-2.0-or-later (ONScripter), MPL-2.0 (Mediabunny); see notices",
   "licenses": [

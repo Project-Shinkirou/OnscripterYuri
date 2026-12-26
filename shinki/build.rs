@@ -13,6 +13,10 @@ fn main() {
     for var in ["SHINKI_COREKIT_ROOT", "SHINKI_PYTHON", "COREKIT_REV"] {
         println!("cargo:rerun-if-env-changed={var}");
     }
+    let target = env::var("TARGET").unwrap().replace('-', "_");
+    println!("cargo:rerun-if-env-changed=CMAKE_TOOLCHAIN_FILE_{target}");
+    println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");
+    println!("cargo:rerun-if-env-changed=SHINKI_EMU_ANDROID_NATIVE_API");
     let status = Command::new(env::var_os("SHINKI_PYTHON").expect("use .shinki/core-ci.py"))
         .args(["-B", "shinki/native_build.py"])
         .status()

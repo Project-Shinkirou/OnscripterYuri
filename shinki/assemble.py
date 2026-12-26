@@ -55,7 +55,7 @@ elif sys.argv[2] in ('native','linux'):
         notices['licenses/'+p]=(deps/p).read_bytes()
     archive=out/'onscripter-yuri.zip'
     package(root,dll,archive,plugin='onscripter-yuri',family='onscripter',name='ONScripter Yuri',
-            version='0.1.1',files=notices)
+            version='0.7.6-shinki-2',files=notices)
     if linux:
         # CoreKit's local writer currently defaults to the Windows target.
         with zipfile.ZipFile(archive) as z:

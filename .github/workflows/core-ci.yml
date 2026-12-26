@@ -2,7 +2,7 @@ name: ONScripter Yuri package verification and release
 
 on:
   push:
-    tags: ['0.7.4-shinki-1']
+    tags: ['0.7.6-shinki-2']
   pull_request:
     branches: [shinki]
     paths-ignore: ['**/*.md', 'docs/**']
@@ -30,6 +30,10 @@ jobs:
           rows = [
               dict(target="x86_64-unknown-linux-gnu", runner="ubuntu-24.04"),
               dict(target="x86_64-pc-windows-msvc", runner="windows-2022"),
+              dict(target="aarch64-linux-android", runner="ubuntu-24.04"),
+              dict(target="x86_64-linux-android", runner="ubuntu-24.04"),
+              dict(target="aarch64-apple-darwin", runner="macos-15"),
+              dict(target="x86_64-apple-darwin", runner="macos-15"),
               dict(target="wasm32-unknown-emscripten", runner="ubuntu-24.04"),
           ]
           if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
@@ -43,9 +47,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@3ba9bdbf92c73ce9da0954f90c7561cdd728201b
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@323749bd1df7ea3bd613d2ec575493eaefe4b700
     with:
-      corekit-rev: 3ba9bdbf92c73ce9da0954f90c7561cdd728201b
+      corekit-rev: 323749bd1df7ea3bd613d2ec575493eaefe4b700
       attribution: .shinki/release-attribution.json
       upload: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.event.created }}
       platform-setup: true
@@ -63,9 +67,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@3ba9bdbf92c73ce9da0954f90c7561cdd728201b
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@323749bd1df7ea3bd613d2ec575493eaefe4b700
     with:
-      corekit-rev: 3ba9bdbf92c73ce9da0954f90c7561cdd728201b
+      corekit-rev: 323749bd1df7ea3bd613d2ec575493eaefe4b700
       plugin-id: onscripter-yuri
       attribution: .shinki/release-attribution.json
       targets: ${{ needs.plan.outputs.targets }}

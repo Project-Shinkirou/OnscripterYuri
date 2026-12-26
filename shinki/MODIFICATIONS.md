@@ -1,5 +1,32 @@
 # ONScripter Yuri standalone candidate
 
+## 0.7.6-shinki-2 candidate
+
+Upstream v0.7.6 (`ec954a3475c3bf41517d0bdb84f48cd28c0f4f72`) is the
+nearest stable tag of `c8d053c1af1e80900974ee184d645b1bdf03bc74`.
+Verify in YuriSizuku/OnscripterYuri with `git merge-base --is-ancestor
+v0.7.6 c8d053c1af1e80900974ee184d645b1bdf03bc74`. The older libretro
+version string is retained as upstream metadata. The first Shinki
+release and its tag remain unchanged.
+
+Compare `git ls-tree -r` for that upstream commit and the adapter baseline
+`f0cca55ba89cdd3af9de557682262115480b7cb5` under `src/onsyuri` and
+`src/onsyuri_libretro`. Of 110 upstream entries, 97 match by object ID,
+12 have adapter edits and only `cursor_png.h` is omitted. Revision 2
+adjusts the embedded SDL configuration for Darwin. No script opcodes
+or command branches were changed.
+
+Android uses the NDK static C++ runtime and API 28. macOS selects one
+architecture per job. Both use the libretro software framebuffer, Manager
+PCM and timing, input and caption callbacks. Saves prefer Manager's
+data directory and retain the per-game hash. No native movie decoder,
+GPU layers, asset upscaling or independent internal resolution support
+is added here. These targets require device or native execution for
+game-open, rendering, input, storage and audio acceptance. iOS and
+OpenHarmony still lack signed-host integration for this producer.
+
+## Source baseline
+
 Source is YuriSizuku/OnscripterYuri master c8d053c1af1e80900974ee184d645b1bdf03bc74
 (libretro reports 0.7.4+2). The repository ships GPL v2 and individual source
 notices. Preserve them and supply corresponding source for any redistribution.
