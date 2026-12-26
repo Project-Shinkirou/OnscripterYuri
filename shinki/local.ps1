@@ -2,7 +2,7 @@ $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot/..
 $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock","OpenOrCreate","ReadWrite","None")
 try {
- $kit=(Resolve-Path out/sdk-b521f32).Path.Replace('\','/')
+ $kit=(Resolve-Path out/sdk-3ba9bdb).Path.Replace('\','/')
  cmake -G Ninja -S src/onsyuri_libretro -B out "-DSHINKI_KIT=$kit" -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" *> config.log
  if ($LASTEXITCODE) { Get-Content config.log -Tail 16; exit 1 }
  cmake --build out -j2 --target shinki_emu_onscripter_yuri -- -k 0 *> build.log

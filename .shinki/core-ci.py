@@ -10,7 +10,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(os.getenv("SHINKI_COREKIT_ROOT", ROOT.parent / "corekit")).resolve()
-PIN = "957a1ad00ed95ec90d1d573d9f22734d94281b01"
+PIN = "3ba9bdbf92c73ce9da0954f90c7561cdd728201b"
 TARGETS = {"win32": "x86_64-pc-windows-msvc", "linux": "x86_64-unknown-linux-gnu"}
 
 

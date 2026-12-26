@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const home=fileURLToPath(new URL('.',import.meta.url))
-const kit=resolve(process.argv[2] ?? 'out/sdk-b521f32')
+const kit=resolve(process.argv[2] ?? 'out/sdk-3ba9bdb')
 const tools=resolve(process.argv[3] ?? home)
 const require=createRequire(join(tools,'package.json'))
 const esbuild=require('esbuild')

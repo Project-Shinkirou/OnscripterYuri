@@ -32,7 +32,7 @@ readers, Lua, 1-byte text, custom layer effects and built-ins stay upstream.
 ## Local workflow
 
 Manager tag 0.7.0 pins e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922.
-Local SDK b521f323d8ae3d6fedbe38d842fab1955886271f also uses ABI 4 layout
+Local SDK 3ba9bdbf92c73ce9da0954f90c7561cdd728201b also uses ABI 4 layout
 53484b4900040002. The local PowerShell scripts use a shared exclusive build
 lock, Ninja -j2 and local paths. Initialize submodules first. Upstream CMake
 copies three SDL headers into the SDL checkout and generates bz_version.h.

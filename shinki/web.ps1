@@ -10,7 +10,7 @@ Remove-Item Env:EM_FROZEN_CACHE -ErrorAction SilentlyContinue
 $env:EMCC_USE_NINJA='1'
 $env:EMCC_CORES=2
 $env:BINARYEN_CORES=2
-$kit=(Resolve-Path out/sdk-b521f32).Path.Replace('\','/')
+$kit=(Resolve-Path out/sdk-3ba9bdb).Path.Replace('\','/')
 $lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock","OpenOrCreate","ReadWrite","None")
 try {
  if (!(Test-Path "$env:EM_CACHE/sysroot/lib/wasm32-emscripten/crtbegin-mt.o")) {

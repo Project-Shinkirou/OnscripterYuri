@@ -43,9 +43,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@957a1ad00ed95ec90d1d573d9f22734d94281b01
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@3ba9bdbf92c73ce9da0954f90c7561cdd728201b
     with:
-      corekit-rev: 957a1ad00ed95ec90d1d573d9f22734d94281b01
+      corekit-rev: 3ba9bdbf92c73ce9da0954f90c7561cdd728201b
       attribution: .shinki/release-attribution.json
       upload: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.event.created }}
       platform-setup: true
@@ -63,9 +63,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@957a1ad00ed95ec90d1d573d9f22734d94281b01
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@3ba9bdbf92c73ce9da0954f90c7561cdd728201b
     with:
-      corekit-rev: 957a1ad00ed95ec90d1d573d9f22734d94281b01
+      corekit-rev: 3ba9bdbf92c73ce9da0954f90c7561cdd728201b
       plugin-id: onscripter-yuri
       attribution: .shinki/release-attribution.json
       targets: ${{ needs.plan.outputs.targets }}
