@@ -289,6 +289,9 @@ retro_load_game(const struct retro_game_info* game)
     yuri_finished = false;
     memset(yuri_keys, 0, sizeof yuri_keys);
     ons.setArchivePath(game->path);
+    // The embedded player never changes the process working directory.
+    // FontInfo opens this path directly instead of using the archive reader.
+    ons.setFontFile((std::string(game->path) + "/default.ttf").c_str());
     ons.setSaveDir(save);
 #else
     struct stat sb;

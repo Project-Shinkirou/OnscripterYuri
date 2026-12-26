@@ -388,6 +388,9 @@ if(SHINKI_KIT)
   target_link_libraries(shinki_emu_onscripter_yuri PRIVATE onsyuri_libretro)
   if(EMSCRIPTEN)
     set(browser "${SHINKI_KIT}/Source/SDK/shinki-emu-browser")
+    # CoreKit decodes the error string even when the engine rejects an open.
+    target_link_options(shinki_emu_onscripter_yuri PRIVATE
+      -sEXPORTED_RUNTIME_METHODS=FS,HEAPU8,UTF8ToString)
     target_sources(shinki_emu_onscripter_yuri PRIVATE ../../shinki/web_movie.cpp "${browser}/movie.cpp")
     target_include_directories(shinki_emu_onscripter_yuri PRIVATE "${browser}" deps/SDL/include)
   elseif(WIN32)

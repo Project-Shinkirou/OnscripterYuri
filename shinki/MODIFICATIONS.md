@@ -16,6 +16,12 @@ Compare `git ls-tree -r` for that upstream commit and the adapter baseline
 adjusts the embedded SDL configuration for Darwin. No script opcodes
 or command branches were changed.
 
+The embedded libretro player resolves `default.ttf` under the selected
+game root, including the browser's private /game mount. It leaves the
+host process working directory unchanged. The Web link exports
+`UTF8ToString` so a rejected open can report the CoreKit error without
+aborting the Worker.
+
 Android uses the NDK static C++ runtime and API 28. macOS selects one
 architecture per job. Both use the libretro software framebuffer, Manager
 PCM and timing, input and caption callbacks. Saves prefer Manager's
