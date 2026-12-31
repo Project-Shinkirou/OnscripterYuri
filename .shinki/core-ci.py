@@ -1,6 +1,7 @@
-"""CoreKit read-only native candidate entry point."""
+"""Build one target for the pinned CoreKit workflow."""
 import argparse
 import platform
+import runpy
 import json
 import os
 from pathlib import Path
@@ -11,15 +12,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = Path(os.getenv("SHINKI_COREKIT_ROOT", ROOT.parent / "corekit")).resolve()
-PIN = "323749bd1df7ea3bd613d2ec575493eaefe4b700"
+PIN = runpy.run_path(str(ROOT / "shinki/pin.py"))["PIN"]
 TARGETS = {"win32": "x86_64-pc-windows-msvc", "linux": "x86_64-unknown-linux-gnu"}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", required=True, choices=[
-        *TARGETS.values(), "aarch64-linux-android", "x86_64-linux-android",
-        "aarch64-apple-darwin", "x86_64-apple-darwin", "wasm32-unknown-emscripten"])
+    parser.add_argument("--target", required=True, choices=[row["target"] for row in json.loads((ROOT / ".shinki/targets.json").read_bytes())])
     parser.add_argument("--mode", required=True, choices=["standalone"])
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()

@@ -69,8 +69,7 @@ Local SDK 3ba9bdbf92c73ce9da0954f90c7561cdd728201b also uses ABI 4 layout
 53484b4900040002. The local PowerShell scripts use a shared exclusive build
 lock, Ninja -j2 and local paths. Initialize submodules first. Upstream CMake
 copies three SDL headers into the SDL checkout and generates bz_version.h.
-Use a dedicated checkout. Run shinki/local.ps1 and python shinki/assemble.py
-COREKIT native. check.py queries the actual DLL without starting a game.
+Use a dedicated checkout. Run shinki/local.ps1 -CoreKit <full-pinned-checkout> for the native candidate. check.py queries the actual DLL without starting a game.
 shinki/web.ps1 uses the installed Emscripten SDK and assembles Worker payloads.
 Only publish after review of the resulting receipts, dependencies and tests.
 

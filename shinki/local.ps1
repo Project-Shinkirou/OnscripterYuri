@@ -1,14 +1,7 @@
-$ErrorActionPreference="Stop"
-Set-Location $PSScriptRoot/..
-$lock=[IO.File]::Open("D:\Workspace\shinki-new-build.lock","OpenOrCreate","ReadWrite","None")
-try {
- $kit=(Resolve-Path out/sdk-323749b).Path.Replace('\','/')
- cmake -G Ninja -S src/onsyuri_libretro -B out "-DSHINKI_KIT=$kit" -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_POLICY_VERSION_MINIMUM=3.5" *> config.log
- if ($LASTEXITCODE) { Get-Content config.log -Tail 16; exit 1 }
- cmake --build out -j2 --target shinki_emu_onscripter_yuri -- -k 0 *> build.log
- $result=$LASTEXITCODE
- Get-Content build.log -Tail 10
- if ($result) {exit $result}
- python shinki/assemble.py $kit native
- if ($LASTEXITCODE) {exit 1}
-} finally { $lock.Dispose() }
+param([string]$CoreKit = $env:SHINKI_COREKIT_ROOT)
+$ErrorActionPreference = "Stop"
+Set-Location "$PSScriptRoot/.."
+if (!$CoreKit) { $CoreKit = "../corekit" }
+$dest = Join-Path $PWD ("out/candidate-" + [guid]::NewGuid().ToString("N"))
+python -B .shinki/local-native.py $CoreKit x86_64-pc-windows-msvc $dest
+if ($LASTEXITCODE) { throw "CoreKit staging failed" }

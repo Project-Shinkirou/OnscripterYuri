@@ -1,0 +1,10 @@
+{
+  "attribution": ".shinki/release-attribution.json",
+  "base": "0.7.6",
+  "descriptor": "shinki/web.json",
+  "import": {
+    "upstream": "c8d053c1af1e80900974ee184d645b1bdf03bc74",
+    "adapter": "f0cca55ba89cdd3af9de557682262115480b7cb5",
+    "evidence": "shinki/MODIFICATIONS.md"
+  }
+}

@@ -1,55 +1,51 @@
-name: ONScripter Yuri package verification and release
+name: CoreKit verification and release
 
 on:
   push:
-    tags: ['0.7.6-shinki-2']
+    tags: ['*-shinki-*']
   pull_request:
     branches: [shinki]
     paths-ignore: ['**/*.md', 'docs/**']
   workflow_dispatch:
+    inputs:
+      target:
+        description: Single target triple for a read-only check (defaults to the first reviewed target)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ons-yuri-candidate-${{ github.event.pull_request.number || github.run_id }}
+  group: corekit-${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
-    if: github.repository == 'Project-Shinkirou/OnscripterYuri' && (github.event_name != 'push' || github.event.created)
+    if: github.repository == 'Project-Shinkirou/OnscripterYuri' && (github.event_name != 'push' || (github.event.created && !github.event.deleted && github.ref_type == 'tag'))
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.targets.outputs.matrix }}
       targets: ${{ steps.targets.outputs.targets }}
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
       - id: targets
-        shell: python
-        run: |
-          import json, os
-          rows = [
-              dict(target="x86_64-unknown-linux-gnu", runner="ubuntu-24.04"),
-              dict(target="x86_64-pc-windows-msvc", runner="windows-2022"),
-              dict(target="aarch64-linux-android", runner="ubuntu-24.04"),
-              dict(target="x86_64-linux-android", runner="ubuntu-24.04"),
-              dict(target="aarch64-apple-darwin", runner="macos-15"),
-              dict(target="x86_64-apple-darwin", runner="macos-15"),
-              dict(target="wasm32-unknown-emscripten", runner="ubuntu-24.04"),
-          ]
-          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
-              rows = rows[:1]
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              print("matrix=" + json.dumps(dict(include=rows)), file=out)
-              print("targets=" + json.dumps([row["target"] for row in rows]), file=out)
+        env:
+          TARGET: ${{ inputs.target }}
+          RUNNERS: ${{ vars.SHINKI_BUILD_RUNNERS }}
+        run: python3 -B .shinki/plan.py
 
   build:
     needs: plan
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@323749bd1df7ea3bd613d2ec575493eaefe4b700
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-ci.yml@0799e98441e2d7ae71405dd9f212df2a72a4225e
     with:
-      corekit-rev: 323749bd1df7ea3bd613d2ec575493eaefe4b700
+      corekit-rev: 0799e98441e2d7ae71405dd9f212df2a72a4225e
       attribution: .shinki/release-attribution.json
       upload: ${{ github.event_name == 'push' && github.ref_type == 'tag' && github.event.created }}
       platform-setup: true
@@ -67,9 +63,9 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@323749bd1df7ea3bd613d2ec575493eaefe4b700
+    uses: Project-Shinkirou/ShinkiEMU-CoreKit/.github/workflows/core-publish.yml@0799e98441e2d7ae71405dd9f212df2a72a4225e
     with:
-      corekit-rev: 323749bd1df7ea3bd613d2ec575493eaefe4b700
+      corekit-rev: 0799e98441e2d7ae71405dd9f212df2a72a4225e
       plugin-id: onscripter-yuri
       attribution: .shinki/release-attribution.json
       targets: ${{ needs.plan.outputs.targets }}
