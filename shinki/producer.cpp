@@ -99,4 +99,4 @@ static void flushDialogue() {
 }
 
 const RetroProducer producer = {"onscripter","onscripter-yuri","ONScripter Yuri",
-    "NScripter","nscripter",resolve,nullptr,flushDialogue,"0.7.6-shinki-2",nullptr,false};
+    "NScripter","nscripter",resolve,nullptr,flushDialogue,SHINKI_ADAPTER_VERSION,nullptr,false};

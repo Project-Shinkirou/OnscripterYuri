@@ -1,5 +1,5 @@
 """Assemble native and browser outputs from the same CoreKit checkout."""
-import json,sys,subprocess,zipfile
+import json,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sdk=Path(sys.argv[1]).resolve()/'Source/SDK'
@@ -32,42 +32,5 @@ if sys.argv[2]=='web':
     manager=Path(sys.argv[3])
     writer=manager/'Platforms/Web/web.py'
     runpy.run_path(str(writer))['package_core'](root, root/'shinki/web.json',out,out,'')
-elif sys.argv[2] in ('native','linux'):
-    linux=sys.argv[2]=='linux'
-    dll=out/'linux'/(name+'.so') if linux else out/(name+'.dll')
-    if linux and sys.platform=='win32':
-        subprocess.run(['wsl.exe','-d','Arch','--','python3','shinki/check.py',
-                        dll.relative_to(root).as_posix()],cwd=root,check=True)
-    else:
-        subprocess.run([sys.executable,str(root/'shinki/check.py'),str(dll)],check=True)
-    if linux:
-        elf=dll.read_bytes()[:20]
-        assert elf[:6]==b'\x7fELF\x02\x01' and elf[18:20]==b'\x3e\x00'
-        out=dll.parent
-    sys.path.insert(0,str(bridge))
-    from package import package
-    deps=root/'src/onsyuri_libretro/deps'
-    notices={p:(root/p).read_bytes() for p in ['LICENSE','shinki/MODIFICATIONS.md']}
-    for license_name in ['LICENSE-GPL-3.0','LICENSE-APACHE','LICENSE-MIT','SOURCES.md']:
-        notices['licenses/'+license_name]=(root/'shinki/licenses'/license_name).read_bytes()
-    for p in ['SDL/LICENSE.txt','SDL_ttf/LICENSE.txt','SDL_image/LICENSE.txt','SDL_mixer/LICENSE.txt',
-              'SDL_ttf/external/freetype/docs/FTL.TXT','bzip2/COPYING','lua/lua.h']:
-        notices['licenses/'+p]=(deps/p).read_bytes()
-    archive=out/'onscripter-yuri.zip'
-    package(root,dll,archive,plugin='onscripter-yuri',family='onscripter',name='ONScripter Yuri',
-            version='0.7.6-shinki-2',files=notices)
-    if linux:
-        # CoreKit's local writer currently defaults to the Windows target.
-        with zipfile.ZipFile(archive) as z:
-            entries={n:z.read(n) for n in z.namelist()}
-        manifest=json.loads(entries['core.json'])
-        manifest['runtime']['target']='x86_64-unknown-linux-gnu'
-        entries['core.json']=json.dumps(manifest)
-        with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
-            for path,data in entries.items():
-                z.writestr(path,data)
-    with zipfile.ZipFile(archive) as z:
-        assert z.testzip() is None
-        (out/'core.json').write_bytes(z.read('core.json'))
 else:
-    raise ValueError('expected native, linux or web')
+    raise ValueError("For native packages use .shinki/local-native.py with the full pinned CoreKit checkout")
